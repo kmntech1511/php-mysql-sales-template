@@ -72,7 +72,7 @@
         }
 
         .store-home-hero-copy > p {
-            max-width: 560px;
+            max-width: 30rem;
             margin: 12px 0 16px;
             color: #e2e8f0;
             font-size: 1.02rem;
@@ -130,10 +130,6 @@
         .store-home-section-link:hover {
             color: #245a80;
             text-decoration: underline;
-        }
-
-        .store-home-hero-copy .store-eyebrow {
-            color: #dbeafe;
         }
 
         .store-home-hero-image {
@@ -264,27 +260,12 @@
             border-radius: 8px;
         }
 
-        .store-home-about {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 28px;
-            margin-top: 52px;
-            padding: 32px clamp(22px, 4vw, 42px);
-            background: #eaf4fb;
-            border: 1px solid #dceaf3;
-            border-radius: 10px;
-        }
-
-        .store-home-about h2 {
-            margin: 6px 0 8px;
-        }
-
-        .store-home-about p {
-            max-width: 680px;
-            margin: 0;
-            color: var(--store-muted);
-            line-height: 1.65;
+        .store-home-browse {
+            margin-top: 32px;
+            padding: 16px;
+            background: linear-gradient(120deg, #eff6ff, #ecfeff);
+            border: 1px solid var(--store-border);
+            border-radius: 16px;
         }
 
         body > .container.py-4,
@@ -670,25 +651,26 @@
         }
 
         .store-footer {
-            margin-top: auto;
-            color: #dce8df;
-            background: #17231a;
+            margin-top: 32px;
+            color: #cbd5e1;
+            background: #0f172a;
         }
 
         .store-footer a {
-            color: #dce8df;
+            color: #cbd5e1;
             text-decoration: none;
         }
 
-        .store-footer a:hover {
+        .store-footer a:hover,
+        .store-footer a:focus-visible {
             color: #fff;
             text-decoration: underline;
         }
 
         .store-footer-bottom {
-            padding: 16px 0;
-            color: #aebbb1;
-            border-top: 1px solid rgba(255, 255, 255, .12);
+            padding: 12px 0;
+            color: #cbd5e1;
+            border-top: 1px solid rgba(148, 163, 184, .18);
             font-size: .88rem;
         }
 
@@ -811,13 +793,6 @@
                 font-size: 1.05rem;
             }
 
-            .store-home-about {
-                align-items: flex-start;
-                flex-direction: column;
-                margin-top: 36px;
-                padding: 24px 20px;
-            }
-
             body > .container.py-4,
             body > main.container.py-5 {
                 width: min(100% - 20px, 1180px);
@@ -938,22 +913,8 @@
             border-color: #dbe3ee;
             padding: .72rem .85rem;
         }
-        .store-footer {
-            color: #94a3b8;
-            background: #0f172a;
-        }
-        .store-footer a {
-            color: #cbd5e1;
-        }
-        .store-footer a:hover {
-            color: #fff;
-        }
         .store-footer .store-brand-mark {
             color: #fff;
-        }
-        .store-footer-bottom {
-            color: #64748b;
-            border-top-color: rgba(148,163,184,.18);
         }
         .store-home-hero {
             padding: 32px 0 24px;
@@ -965,7 +926,7 @@
             background: linear-gradient(115deg,#eff6ff 0%,#f8fafc 60%,#e0f2fe 100%);
             box-shadow: 0 18px 45px rgba(37,99,235,.08);
         }
-        .store-home-category-nav, .store-home-about, .store-about-panel {
+        .store-home-category-nav, .store-about-panel {
             border-radius: 16px;
         }
         .store-product-card {
@@ -1095,7 +1056,7 @@
         .store-product-card:hover, .card:hover {
             box-shadow: var(--store-shadow);
         }
-        .store-home-product-section, .store-section, .store-home-about, body > .container, body > main.container {
+        .store-home-product-section, .store-section, body > .container, body > main.container {
             animation: store-rise .55s both ease-out;
         }
         .store-home-product-section:nth-of-type(3) {
@@ -1106,13 +1067,6 @@
         }
         .store-eyebrow {
             color: var(--store-blue);
-        }
-        .store-home-about {
-            background: linear-gradient(120deg, #eff6ff, #ecfeff);
-            box-shadow: 0 12px 35px rgba(37,99,235,.07);
-        }
-        .store-footer {
-            margin-top: 40px;
         }
         .store-footer .store-brand-mark {
             background: linear-gradient(135deg, #2563eb, #06b6d4);

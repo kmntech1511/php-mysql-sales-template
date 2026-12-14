@@ -91,20 +91,20 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                 <div class="row align-items-center g-0">
                     <div class="col-lg-7">
                         <div class="store-home-hero-copy">
-                            <div class="store-eyebrow mb-3">
-                                <i class="fa-solid fa-bolt me-2" aria-hidden="true"></i>Góc công nghệ của bạn
-                            </div>
-                            <h1>Thiết bị phù hợp<br class="d-none d-md-block"> cho mỗi ngày.</h1>
-                            <p>Khám phá điện thoại, laptop và phụ kiện phù hợp với nhu cầu của bạn.</p>
+                            <h1>Thiết bị công nghệ<br class="d-none d-md-block"> cho mỗi ngày</h1>
+                            <p>
+                                Khám phá điện thoại, laptop và phụ kiện.
+                                Xem giá và tình trạng còn hàng ngay tại CellPT.
+                            </p>
 
                             <form action="/products.php" method="get" class="store-home-search">
-                                <label class="visually-hidden" for="home-keyword">Tìm sản phẩm</label>
+                                <label class="visually-hidden" for="home-keyword">Tìm theo tên hoặc mã sản phẩm</label>
                                 <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
                                 <input
                                     type="search"
                                     name="keyword"
                                     id="home-keyword"
-                                    placeholder="Bạn đang tìm sản phẩm nào?"
+                                    placeholder="Tìm theo tên hoặc mã sản phẩm"
                                 >
                                 <button type="submit" class="btn btn-primary">
                                     Tìm kiếm
@@ -184,6 +184,11 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                 </div>
             </section>
         <?php endforeach; ?>
+        <div class="container store-home-browse text-center">
+            <a href="/products.php" class="btn btn-outline-store">
+                Xem tất cả sản phẩm <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
+            </a>
+        </div>
     <?php else: ?>
         <section class="container store-home-empty">
             Cửa hàng đang cập nhật sản phẩm.
@@ -191,20 +196,6 @@ require_once '/var/www/src/includes/frontend/navbar.php';
         </section>
     <?php endif; ?>
 
-    <section class="container store-home-about">
-        <div>
-            <span class="store-eyebrow">CellPT</span>
-            <h2>Mua sắm thiết bị công nghệ dễ dàng hơn.</h2>
-            <p>
-                Tìm kiếm theo danh mục, tham khảo giá và tình trạng hàng,
-                sau đó đặt sản phẩm trực tiếp từ cửa hàng trực tuyến.
-            </p>
-        </div>
-        <a href="/products.php" class="btn btn-primary">
-            <i class="fa-solid fa-bag-shopping me-2" aria-hidden="true"></i>
-            Khám phá sản phẩm
-        </a>
-    </section>
 </main>
 
 <?php

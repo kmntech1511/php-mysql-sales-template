@@ -62,45 +62,47 @@ $isProductPage = in_array($currentPath, ['/products.php', '/products-api.php', '
                         Về trang quản trị
                     </a>
                 <?php else: ?>
+                    <?php $cartCount = (int) array_sum($_SESSION['cart'] ?? []); ?>
                     <a class="btn btn-outline-store btn-sm" href="/cart.php">
                         <i class="fa-solid fa-cart-shopping me-1" aria-hidden="true"></i>
                         Giỏ hàng
-                        <span class="badge text-bg-primary rounded-pill"><?= (int) array_sum($_SESSION['cart'] ?? []) ?></span>
+                        <?php if ($cartCount > 0): ?>
+                            <span class="badge text-bg-primary rounded-pill">
+                                <?= $cartCount ?><span class="visually-hidden"> sản phẩm</span>
+                            </span>
+                        <?php endif; ?>
                     </a>
                 <?php endif; ?>
 
-<?php if ($isLoggedIn): ?>
-    <?php require '/var/www/src/includes/account-menu.php'; ?>
-
-<?php else: ?>
-    <div class="dropdown">
-        <button
-            class="btn btn-store btn-sm dropdown-toggle"
-            type="button"
-            data-bs-toggle="dropdown"
-            aria-expanded="false"
-        >
-            <i class="fa-regular fa-user me-1" aria-hidden="true"></i>
-            Đăng nhập
-        </button>
-        <ul class="dropdown-menu dropdown-menu-end">
-            <li>
-                <a class="dropdown-item" href="/login.php">
-                    <i class="fa-solid fa-right-to-bracket me-2 text-primary" aria-hidden="true"></i>
-                    Đăng nhập
-                </a>
-            </li>
-            <li>
-                <a class="dropdown-item" href="/register.php">
-                    <i class="fa-solid fa-user-plus me-2 text-primary" aria-hidden="true"></i>
-                    Đăng ký tài khoản
-                </a>
-            </li>
-        </ul>
-    </div>
-
-<?php endif; ?>
-
+                <?php if ($isLoggedIn): ?>
+                    <?php require '/var/www/src/includes/account-menu.php'; ?>
+                <?php else: ?>
+                    <div class="dropdown">
+                        <button
+                            class="btn btn-outline-secondary btn-sm dropdown-toggle"
+                            type="button"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
+                        >
+                            <i class="fa-regular fa-user me-1" aria-hidden="true"></i>
+                            Tài khoản
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <a class="dropdown-item" href="/login.php">
+                                    <i class="fa-solid fa-right-to-bracket me-2 text-primary" aria-hidden="true"></i>
+                                    Đăng nhập
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="/register.php">
+                                    <i class="fa-solid fa-user-plus me-2 text-primary" aria-hidden="true"></i>
+                                    Đăng ký tài khoản
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                <?php endif; ?>
             </div>
 
         </div>
