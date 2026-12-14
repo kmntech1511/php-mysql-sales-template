@@ -124,7 +124,8 @@ require_once '/var/www/src/includes/admin/navbar.php';
                 <tr>
                     <td>
                         <?php if ($imageFile): ?>
-                            <img src="/uploads/products/<?= htmlspecialchars($imageFile) ?>" alt="<?= htmlspecialchars($altText) ?>" width="80" class="img-thumbnail">
+                            <img src="/uploads/products/<?= htmlspecialchars($imageFile) ?>"
+                                 alt="<?= htmlspecialchars($altText) ?>" width="80" class="img-thumbnail">
                         <?php else: ?>
                             <span class="text-muted">Không có ảnh</span>
                         <?php endif; ?>
@@ -144,10 +145,17 @@ require_once '/var/www/src/includes/admin/navbar.php';
                         <?php endif; ?>
                     </td>
                     <td>
-                        <a href="/admin/products/edit.php?id=<?= $product['ProductID'] ?>" class="btn btn-sm btn-warning"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i><span class="visually-hidden">Sửa</span></a>
-                        <form action="/admin/products/delete.php" method="post" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn xóa sản phẩm này?');">
+                        <a href="/admin/products/edit.php?id=<?= $product['ProductID'] ?>" class="btn btn-sm btn-warning">
+                            <i class="fa-regular fa-pen-to-square" aria-hidden="true"></i>
+                            <span class="visually-hidden">Sửa</span>
+                        </a>
+                        <form action="/admin/products/delete.php" method="post" class="d-inline"
+                              onsubmit="return confirm('Bạn có chắc muốn xóa sản phẩm này?');">
                             <input type="hidden" name="id" value="<?= $product['ProductID'] ?>">
-                            <button type="submit" class="btn btn-sm btn-danger"><i class="fa-regular fa-trash-can" aria-hidden="true"></i><span class="visually-hidden">Xóa</span></button>
+                            <button type="submit" class="btn btn-sm btn-danger">
+                                <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
+                                <span class="visually-hidden">Xóa</span>
+                            </button>
                         </form>
                     </td>
                 </tr>

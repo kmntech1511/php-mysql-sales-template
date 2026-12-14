@@ -24,6 +24,10 @@ if (!$product) {
 }
 
 $error = '';
+$priceInput = (string) $product['Price'];
+if (str_ends_with($priceInput, '.00')) {
+    $priceInput = substr($priceInput, 0, -3);
+}
 $imageDirectory = productImageDirectory();
 $libraryImages = listProductLibraryImages($imageDirectory);
 $unitOptions = ['Chiếc', 'Cái', 'Bộ', 'Hộp', 'Gói', 'Cặp', 'Thùng', 'Mét', 'Kg'];
@@ -122,7 +126,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmtResetPrimary->execute();
             $stmtResetPrimary->close();
 
-            $stmtPromotePrimary = $conn->prepare("UPDATE product_images SET IsPrimary = 1 WHERE ProductImageID = (SELECT ProductImageID FROM (SELECT ProductImageID FROM product_images WHERE ProductID = ? ORDER BY SortOrder, ProductImageID LIMIT 1) AS first_image)");
+            $stmtPromotePrimary = $conn->prepare("
+                UPDATE product_images
+                SET IsPrimary = 1
+                WHERE ProductImageID = (
+                    SELECT ProductImageID
+                    FROM (
+                        SELECT ProductImageID
+                        FROM product_images
+                        WHERE ProductID = ?
+                        ORDER BY SortOrder, ProductImageID
+                        LIMIT 1
+                    ) AS first_image
+                )
+            ");
             $stmtPromotePrimary->bind_param('i', $productID);
             $stmtPromotePrimary->execute();
             $stmtPromotePrimary->close();
@@ -146,10 +163,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $conn->rollback();
             $error = $e->getMessage();
         }
-    }
-
-    // 2. Nhánh Thêm ảnh
-    elseif (isset($_POST['add_images'])) {
+    } elseif (isset($_POST['add_images'])) {
+        // 2. Nhánh Thêm ảnh
         $libraryImagesToAdd = [];
         $currentImageNames = [];
         $validImages = [];
@@ -159,11 +174,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmtCurrentImages->bind_param('i', $productID);
             $stmtCurrentImages->execute();
             $currentImageResult = $stmtCurrentImages->get_result();
-            while ($currentImage = $currentImageResult->fetch_assoc()) $currentImageNames[] = $currentImage['ImageFile'];
+            while ($currentImage = $currentImageResult->fetch_assoc()) {
+                $currentImageNames[] = $currentImage['ImageFile'];
+            }
             $stmtCurrentImages->close();
             $libraryImagesToAdd = array_values(array_diff($selectedExisting, $currentImageNames));
-            if (count($currentImageNames) + count($libraryImagesToAdd) > 4) throw new Exception('Sản phẩm chỉ được có tối đa 4 ảnh.');
-        } catch (Throwable $e) { $error = $e->getMessage(); }
+            if (count($currentImageNames) + count($libraryImagesToAdd) > 4) {
+                throw new Exception('Sản phẩm chỉ được có tối đa 4 ảnh.');
+            }
+        } catch (Throwable $e) {
+            $error = $e->getMessage();
+        }
         $files = $_FILES['product_images'] ?? null;
 
         if ((!$files || !isset($files['name']) || !is_array($files['name'])) && count($libraryImagesToAdd) === 0) {
@@ -252,7 +273,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $altText = $product['ProductName'] . ($libraryPrimary === 1 ? ' - ảnh chính' : ' - ảnh thư viện');
                     $sortOrder = $nextSortOrder + $libraryIndex;
                     $stmtInsertImage->bind_param('issii', $productID, $libraryFileName, $altText, $libraryPrimary, $sortOrder);
-                    if (!$stmtInsertImage->execute()) throw new Exception('Không thể liên kết ảnh đã lưu.');
+                    if (!$stmtInsertImage->execute()) {
+                        throw new Exception('Không thể liên kết ảnh đã lưu.');
+                    }
                     $libraryPrimary = 0;
                 }
                 $imageCount += count($libraryImagesToAdd);
@@ -264,7 +287,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         throw new Exception('Không thể lưu một trong các ảnh.');
                     }
 
-                    if ($image['is_new']) $movedFiles[] = $destination;
+                    if ($image['is_new']) {
+                        $movedFiles[] = $destination;
+                    }
 
                     $isPrimary = ($imageCount === 0 && $index === 0) ? 1 : 0;
                     $sortOrder = $nextSortOrder + count($libraryImagesToAdd) + $index;
@@ -294,10 +319,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $error = $e->getMessage();
             }
         }
-    }
-
-    // 3. Nhánh Đặt ảnh chính
-    elseif (isset($_POST['set_primary_image'])) {
+    } elseif (isset($_POST['set_primary_image'])) {
+        // 3. Nhánh Đặt ảnh chính
         $imageID = (int) $_POST['set_primary_image'];
 
         try {
@@ -328,15 +351,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $conn->rollback();
             $error = $e->getMessage();
         }
-    }
-
-    // 4. Nhánh Cập nhật thông tin sản phẩm thông thường
-    else {
+    } else {
+        // 4. Nhánh Cập nhật thông tin sản phẩm thông thường
         $productCode = trim($_POST['product_code'] ?? '');
         $productName = trim($_POST['product_name'] ?? '');
         $description = trim($_POST['description'] ?? '');
         $unit = trim($_POST['unit'] ?? '');
-        $price = (float) ($_POST['price'] ?? 0);
+        $priceInput = is_string($_POST['price'] ?? null) ? $_POST['price'] : '';
+        $price = parseProductPrice($priceInput);
         $stockQuantity = (int) ($_POST['stock_quantity'] ?? 0);
         $categoryID = (int) ($_POST['category_id'] ?? 0);
         $supplierID = (int) ($_POST['supplier_id'] ?? 0);
@@ -344,10 +366,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($productCode === '' || $productName === '') {
             $error = 'Vui lòng nhập đầy đủ mã và tên sản phẩm.';
+        } elseif ($price === null) {
+            $error = 'Giá sản phẩm không hợp lệ.';
         } else {
-            $sql = "UPDATE products SET ProductCode = ?, ProductName = ?, Description = ?, Unit = ?, Price = ?, StockQuantity = ?, IsActive = ?, SupplierID = ?, CategoryID = ? WHERE ProductID = ?";
+            $sql = "
+                UPDATE products
+                SET ProductCode = ?, ProductName = ?, Description = ?, Unit = ?, Price = ?,
+                    StockQuantity = ?, IsActive = ?, SupplierID = ?, CategoryID = ?
+                WHERE ProductID = ?
+            ";
             $stmt = $conn->prepare($sql);
-            $stmt->bind_param('ssssdiiiii', $productCode, $productName, $description, $unit, $price, $stockQuantity, $isActive, $supplierID, $categoryID, $productID);
+            $stmt->bind_param(
+                'sssssiiiii',
+                $productCode,
+                $productName,
+                $description,
+                $unit,
+                $price,
+                $stockQuantity,
+                $isActive,
+                $supplierID,
+                $categoryID,
+                $productID
+            );
 
             if ($stmt->execute()) {
                 header('Location: /admin/products/');
@@ -424,13 +465,17 @@ require_once '/var/www/src/includes/admin/navbar.php';
                 <select name="unit" class="form-select">
                     <option value="">-- Chọn đơn vị --</option>
                     <?php foreach ($unitOptions as $unitOption): ?>
-                        <option value="<?= htmlspecialchars($unitOption) ?>" <?= $currentUnit === $unitOption ? 'selected' : '' ?>><?= htmlspecialchars($unitOption) ?></option>
+                        <option value="<?= htmlspecialchars($unitOption) ?>"
+                                <?= $currentUnit === $unitOption ? 'selected' : '' ?>>
+                            <?= htmlspecialchars($unitOption) ?>
+                        </option>
                     <?php endforeach; ?>
                 </select>
             </div>
             <div class="col-md-4">
-                <label class="form-label">Giá bán</label>
-                <input type="number" step="1000" name="price" class="form-control" value="<?= (float) $product['Price'] ?>" required>
+                <label for="price" class="form-label">Giá bán</label>
+                <input type="text" inputmode="decimal" class="form-control" id="price" name="price"
+                       value="<?= htmlspecialchars($priceInput) ?>" data-product-price required>
             </div>
             <div class="col-md-4">
                 <label class="form-label">Số lượng tồn kho</label>
@@ -462,7 +507,8 @@ require_once '/var/www/src/includes/admin/navbar.php';
         </div>
 
         <div class="form-check mb-3">
-            <input class="form-check-input" type="checkbox" name="is_active" id="isActive" value="1" <?= (int) $product['IsActive'] === 1 ? 'checked' : '' ?>>
+            <input class="form-check-input" type="checkbox" name="is_active" id="isActive"
+                   value="1" <?= (int) $product['IsActive'] === 1 ? 'checked' : '' ?>>
             <label class="form-check-label" for="isActive">Đang kinh doanh</label>
         </div>
 
@@ -474,19 +520,34 @@ require_once '/var/www/src/includes/admin/navbar.php';
             <?php foreach ($productImageRows as $image): ?>
                 <div class="col-md-3 mb-3">
                     <div class="card h-100">
-                        <img src="/uploads/products/<?= htmlspecialchars($image['ImageFile']) ?>" class="card-img-top" alt="<?= htmlspecialchars($image['AltText'] ?? '') ?>">
+                        <img src="/uploads/products/<?= htmlspecialchars($image['ImageFile']) ?>"
+                             class="card-img-top" alt="<?= htmlspecialchars($image['AltText'] ?? '') ?>">
                         <div class="card-body">
                             <small class="text-muted">Thứ tự: <?= $image['SortOrder'] ?></small>
 
                             <?php if ((int) $image['IsPrimary'] === 1): ?>
                                 <div class="mt-2">
                                     <span class="badge bg-success">Ảnh chính</span>
-                                    <button type="submit" class="btn btn-outline-danger btn-sm mt-2" name="delete_image" value="<?= $image['ProductImageID'] ?>" formaction="/admin/products/edit.php?id=<?= $productID ?>" formmethod="post" onclick="return confirm('Bạn có chắc muốn xóa ảnh này?');">Xóa ảnh</button>
+                                    <button type="submit" class="btn btn-outline-danger btn-sm mt-2"
+                                            name="delete_image" value="<?= $image['ProductImageID'] ?>"
+                                            formaction="/admin/products/edit.php?id=<?= $productID ?>" formmethod="post"
+                                            onclick="return confirm('Bạn có chắc muốn xóa ảnh này?');">
+                                        Xóa ảnh
+                                    </button>
                                 </div>
                             <?php else: ?>
                                 <div class="mt-2">
-                                    <button type="submit" class="btn btn-outline-primary btn-sm mb-1" name="set_primary_image" value="<?= $image['ProductImageID'] ?>" formaction="/admin/products/edit.php?id=<?= $productID ?>" formmethod="post">Đặt làm ảnh chính</button>
-                                    <button type="submit" class="btn btn-outline-danger btn-sm" name="delete_image" value="<?= $image['ProductImageID'] ?>" formaction="/admin/products/edit.php?id=<?= $productID ?>" formmethod="post" onclick="return confirm('Bạn có chắc muốn xóa ảnh này?');">Xóa ảnh</button>
+                                    <button type="submit" class="btn btn-outline-primary btn-sm mb-1"
+                                            name="set_primary_image" value="<?= $image['ProductImageID'] ?>"
+                                            formaction="/admin/products/edit.php?id=<?= $productID ?>" formmethod="post">
+                                        Đặt làm ảnh chính
+                                    </button>
+                                    <button type="submit" class="btn btn-outline-danger btn-sm"
+                                            name="delete_image" value="<?= $image['ProductImageID'] ?>"
+                                            formaction="/admin/products/edit.php?id=<?= $productID ?>" formmethod="post"
+                                            onclick="return confirm('Bạn có chắc muốn xóa ảnh này?');">
+                                        Xóa ảnh
+                                    </button>
                                 </div>
                             <?php endif; ?>
                         </div>
@@ -499,11 +560,30 @@ require_once '/var/www/src/includes/admin/navbar.php';
             <label for="productImages" class="form-label">Thêm hình ảnh</label>
             <input type="file" class="form-control" id="productImages" name="product_images[]" accept="image/jpeg,image/png,image/webp" multiple>
             <div class="mt-3 mb-4">
-                <div class="d-flex justify-content-between align-items-center mb-2"><label class="form-label mb-0">Hoặc chọn từ ảnh đã lưu</label><input type="search" class="form-control form-control-sm w-auto" id="librarySearch" placeholder="Tìm ảnh..."></div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <label class="form-label mb-0">Hoặc chọn từ ảnh đã lưu</label>
+                    <input type="search" class="form-control form-control-sm w-auto"
+                           id="librarySearch" placeholder="Tìm ảnh...">
+                </div>
                 <div class="row g-2" id="imageLibrary">
                     <?php foreach ($libraryImages as $libraryImage): ?>
                         <?php $isAttached = in_array($libraryImage, array_column($productImageRows, 'ImageFile'), true); ?>
-                        <div class="col-6 col-md-3 library-image-item" data-image-name="<?= htmlspecialchars(strtolower($libraryImage)) ?>"><label class="library-image-card d-block position-relative <?= $isAttached ? 'border border-primary rounded' : '' ?>"><input type="checkbox" class="form-check-input position-absolute top-0 end-0 m-2" name="existing_images[]" value="<?= htmlspecialchars($libraryImage) ?>" <?= $isAttached ? 'checked' : '' ?>><img class="img-fluid rounded w-100" style="height:130px;object-fit:contain;background:#f8fafc" src="/uploads/products/<?= rawurlencode($libraryImage) ?>" alt="<?= htmlspecialchars($libraryImage) ?>"><small class="d-block text-truncate mt-1 px-1"><?= htmlspecialchars($libraryImage) ?></small></label></div>
+                        <div class="col-6 col-md-3 library-image-item"
+                             data-image-name="<?= htmlspecialchars(strtolower($libraryImage)) ?>">
+                            <label class="library-image-card d-block position-relative
+                                          <?= $isAttached ? 'border border-primary rounded' : '' ?>">
+                                <input type="checkbox" class="form-check-input position-absolute top-0 end-0 m-2"
+                                       name="existing_images[]" value="<?= htmlspecialchars($libraryImage) ?>"
+                                       <?= $isAttached ? 'checked' : '' ?>>
+                                <img class="img-fluid rounded w-100"
+                                     style="height: 130px; object-fit: contain; background: #f8fafc;"
+                                     src="/uploads/products/<?= rawurlencode($libraryImage) ?>"
+                                     alt="<?= htmlspecialchars($libraryImage) ?>">
+                                <small class="d-block text-truncate mt-1 px-1">
+                                    <?= htmlspecialchars($libraryImage) ?>
+                                </small>
+                            </label>
+                        </div>
                     <?php endforeach; ?>
                 </div>
             </div>
@@ -520,8 +600,19 @@ require_once '/var/www/src/includes/admin/navbar.php';
 </div>
 
 <script>
-document.getElementById('librarySearch')?.addEventListener('input', function () { const query = this.value.toLowerCase(); document.querySelectorAll('.library-image-item').forEach(item => item.classList.toggle('d-none', !item.dataset.imageName.includes(query))); });
-document.querySelectorAll('.library-image-card input').forEach(input => input.addEventListener('change', () => input.closest('.library-image-card').classList.toggle('border-primary', input.checked)));
+    document.getElementById('librarySearch')?.addEventListener('input', function () {
+        const query = this.value.toLowerCase();
+
+        document.querySelectorAll('.library-image-item').forEach(item => {
+            item.classList.toggle('d-none', !item.dataset.imageName.includes(query));
+        });
+    });
+
+    document.querySelectorAll('.library-image-card input').forEach(input => {
+        input.addEventListener('change', () => {
+            input.closest('.library-image-card').classList.toggle('border-primary', input.checked);
+        });
+    });
 </script>
 
 <?php

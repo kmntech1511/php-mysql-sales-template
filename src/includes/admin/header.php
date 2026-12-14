@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= htmlspecialchars($pageTitle ?? 'Quản lý bán hàng') ?></title>
+    <link rel="icon" type="image/png" sizes="64x64" href="/assets/images/cellpt-favicon.png">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -319,61 +320,158 @@
             background: linear-gradient(120deg, #0f172a, #172554 58%, #1d4ed8);
             border-bottom: 0;
         }
-        .admin-heading::after { border-color: rgba(147,197,253,.18); box-shadow: 0 0 0 32px rgba(147,197,253,.05), 0 0 0 66px rgba(147,197,253,.03); }
-        .admin-heading h1 { font-size: 1.35rem; font-weight: 700; }
+        .admin-heading::after {
+            border-color: rgba(147,197,253,.18);
+            box-shadow: 0 0 0 32px rgba(147,197,253,.05), 0 0 0 66px rgba(147,197,253,.03);
+        }
+        .admin-heading h1 {
+            font-size: 1.35rem;
+            font-weight: 700;
+        }
         .admin-brand-mark {
-            width: 38px; height: 38px; border-radius: 11px;
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
             background: linear-gradient(135deg, #2563eb, #06b6d4);
             box-shadow: 0 8px 18px rgba(0,0,0,.22);
         }
-        .admin-heading p { margin-top: 6px; color: #bfdbfe; font-size: .8rem; }
+        .admin-heading p {
+            margin-top: 6px;
+            color: #bfdbfe;
+            font-size: .8rem;
+        }
         .admin-navbar {
-            position: sticky; top: 0; z-index: 1000;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
             background: rgba(255,255,255,.96);
             border-bottom: 1px solid var(--admin-border);
             box-shadow: 0 2px 12px rgba(15,23,42,.06);
             backdrop-filter: blur(14px);
         }
-        .admin-navbar .navbar-nav { gap: 2px; }
+        .admin-navbar .navbar-nav {
+            gap: 2px;
+        }
         .admin-navbar .nav-link {
-            padding: 15px 10px; color: #475569;
+            padding: 15px 10px;
+            color: #475569;
             border-bottom: 2px solid transparent;
         }
         @media (min-width: 1400px) {
-            .admin-navbar .nav-link { white-space: nowrap; }
-            .admin-navbar .navbar-collapse > .d-flex { flex-shrink: 0; }
+            .admin-navbar .nav-link {
+                white-space: nowrap;
+            }
+            .admin-navbar .navbar-collapse > .d-flex {
+                flex-shrink: 0;
+            }
         }
         .admin-navbar .nav-link:hover, .admin-navbar .nav-link.active {
-            color: var(--admin-blue); background: var(--admin-blue-soft); border-bottom-color: var(--admin-blue);
+            color: var(--admin-blue);
+            background: var(--admin-blue-soft);
+            border-bottom-color: var(--admin-blue);
         }
         body > .container, body > main.container {
-            width: min(100% - 32px, 1320px); margin-top: 28px !important; margin-bottom: 32px;
-            padding: clamp(20px, 3vw, 34px); background: #fff; border: 1px solid var(--admin-border);
-            border-radius: 18px; box-shadow: 0 12px 32px rgba(15,23,42,.055);
+            width: min(100% - 32px, 1320px);
+            margin-top: 28px !important;
+            margin-bottom: 32px;
+            padding: clamp(20px, 3vw, 34px);
+            background: #fff;
+            border: 1px solid var(--admin-border);
+            border-radius: 18px;
+            box-shadow: 0 12px 32px rgba(15,23,42,.055);
         }
-        body > main.container { padding-top: 32px !important; padding-bottom: 32px !important; }
-        .btn, .form-control, .form-select { border-radius: 10px; }
-        .btn-primary, .btn-success { --bs-btn-bg: var(--admin-blue); --bs-btn-border-color: var(--admin-blue); --bs-btn-hover-bg: var(--admin-blue-dark); --bs-btn-hover-border-color: var(--admin-blue-dark); }
-        .btn-outline-primary { --bs-btn-color: var(--admin-blue); --bs-btn-border-color: #bfdbfe; --bs-btn-hover-bg: var(--admin-blue); --bs-btn-hover-border-color: var(--admin-blue); }
-        .btn-warning { --bs-btn-bg: #fbbf24; --bs-btn-border-color: #fbbf24; --bs-btn-hover-bg: #f59e0b; --bs-btn-hover-border-color: #f59e0b; border: 0; }
-        .form-control, .form-select { padding: .7rem .85rem; border-color: #dbe3ee; }
-        .card, .dashboard-stat, .dashboard-panel { border-radius: 16px; border-color: var(--admin-border); box-shadow: 0 8px 24px rgba(15,23,42,.045); }
-        .card-header { background: #f8fafc; }
-        .table-responsive { border-radius: 14px; }
-        .table { --bs-table-striped-bg: #f8fafc; --bs-table-hover-bg: #eff6ff; }
-        .table > :not(caption) > * > * { padding: 13px 14px; }
-        .table thead.table-dark th { background: #172554; border-color: rgba(255,255,255,.12); }
-        .badge { padding: .48em .7em; border-radius: 7px; font-weight: 700; }
-        .library-image-card { padding: 6px; border: 1px solid var(--admin-border); border-radius: 12px; cursor: pointer; transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease; }
-        .library-image-card:hover { border-color: #93c5fd; box-shadow: 0 6px 18px rgba(37,99,235,.12); transform: translateY(-2px); }
-        .library-image-card.border-primary { box-shadow: 0 0 0 2px rgba(37,99,235,.12); }
+        body > main.container {
+            padding-top: 32px !important;
+            padding-bottom: 32px !important;
+        }
+        .btn, .form-control, .form-select {
+            border-radius: 10px;
+        }
+        .btn-primary, .btn-success {
+            --bs-btn-bg: var(--admin-blue);
+            --bs-btn-border-color: var(--admin-blue);
+            --bs-btn-hover-bg: var(--admin-blue-dark);
+            --bs-btn-hover-border-color: var(--admin-blue-dark);
+        }
+        .btn-outline-primary {
+            --bs-btn-color: var(--admin-blue);
+            --bs-btn-border-color: #bfdbfe;
+            --bs-btn-hover-bg: var(--admin-blue);
+            --bs-btn-hover-border-color: var(--admin-blue);
+        }
+        .btn-warning {
+            --bs-btn-bg: #fbbf24;
+            --bs-btn-border-color: #fbbf24;
+            --bs-btn-hover-bg: #f59e0b;
+            --bs-btn-hover-border-color: #f59e0b;
+            border: 0;
+        }
+        .form-control, .form-select {
+            padding: .7rem .85rem;
+            border-color: #dbe3ee;
+        }
+        .card, .dashboard-stat, .dashboard-panel {
+            border-radius: 16px;
+            border-color: var(--admin-border);
+            box-shadow: 0 8px 24px rgba(15,23,42,.045);
+        }
+        .card-header {
+            background: #f8fafc;
+        }
+        .table-responsive {
+            border-radius: 14px;
+        }
+        .table {
+            --bs-table-striped-bg: #f8fafc;
+            --bs-table-hover-bg: #eff6ff;
+        }
+        .table > :not(caption) > * > * {
+            padding: 13px 14px;
+        }
+        .table thead.table-dark th {
+            background: #172554;
+            border-color: rgba(255,255,255,.12);
+        }
+        .badge {
+            padding: .48em .7em;
+            border-radius: 7px;
+            font-weight: 700;
+        }
+        .library-image-card {
+            padding: 6px;
+            border: 1px solid var(--admin-border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+        }
+        .library-image-card:hover {
+            border-color: #93c5fd;
+            box-shadow: 0 6px 18px rgba(37,99,235,.12);
+            transform: translateY(-2px);
+        }
+        .library-image-card.border-primary {
+            box-shadow: 0 0 0 2px rgba(37,99,235,.12);
+        }
         /* Ảnh sản phẩm tiếp tục được chọn bằng upload trực tiếp trong form. */
         .admin-navbar ~ .container #imageLibrary,
-        .admin-navbar ~ .container .mb-4:has(#imageLibrary) { display: none !important; }
-        .admin-footer { color: #94a3b8; background: #0f172a; border-top: 0; }
+        .admin-navbar ~ .container .mb-4:has(#imageLibrary) {
+            display: none !important;
+        }
+        .admin-footer {
+            color: #94a3b8;
+            background: #0f172a;
+            border-top: 0;
+        }
         @media (max-width: 767.98px) {
-            .admin-navbar .nav-link { padding: 10px 12px; }
-            body > .container, body > main.container { width: min(100% - 20px, 1320px); margin-top: 18px !important; padding: 17px; border-radius: 14px; }
+            .admin-navbar .nav-link {
+                padding: 10px 12px;
+            }
+            body > .container, body > main.container {
+                width: min(100% - 20px, 1320px);
+                margin-top: 18px !important;
+                padding: 17px;
+                border-radius: 14px;
+            }
         }
     </style>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>

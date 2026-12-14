@@ -20,7 +20,9 @@ if ($productID > 0) {
         $stmtImages->execute();
         $imageFiles = [];
         $imageResult = $stmtImages->get_result();
-        while ($image = $imageResult->fetch_assoc()) $imageFiles[] = $image['ImageFile'];
+        while ($image = $imageResult->fetch_assoc()) {
+            $imageFiles[] = $image['ImageFile'];
+        }
         $stmtImages->close();
 
         $stmtOrderDetails = $conn->prepare("DELETE FROM orderdetail WHERE ProductID = ?");
@@ -40,7 +42,9 @@ if ($productID > 0) {
                 $referenceCount = (int) $stmtReferences->get_result()->fetch_assoc()['ReferenceCount'];
                 $stmtReferences->close();
                 $filePath = '/var/www/html/uploads/products/' . $imageFile;
-                if ($referenceCount === 0 && is_file($filePath)) unlink($filePath);
+                if ($referenceCount === 0 && is_file($filePath)) {
+                    unlink($filePath);
+                }
             }
             $conn->close();
             header('Location: /admin/products/');

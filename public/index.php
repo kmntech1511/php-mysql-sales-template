@@ -5,7 +5,18 @@ require_once '/var/www/src/config/database.php';
 $pageTitle = 'CellPT | Mua sắm thiết bị điện tử';
 
 $categoryResult = $conn->query("
-    SELECT CategoryID, CategoryName FROM categories ORDER BY CategoryName
+    SELECT CategoryID, CategoryName
+    FROM categories
+    ORDER BY CASE LOWER(TRIM(CategoryName))
+        WHEN 'laptop' THEN 1
+        WHEN 'điện thoại' THEN 2
+        WHEN 'đồng hồ' THEN 3
+        WHEN 'tai nghe' THEN 4
+        WHEN 'tay nghe' THEN 4
+        WHEN 'chuột' THEN 5
+        WHEN 'bàn phím' THEN 6
+        ELSE 7
+    END, CategoryName, CategoryID
 ");
 
 $categories = [];

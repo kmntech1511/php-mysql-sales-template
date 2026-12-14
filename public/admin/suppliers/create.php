@@ -77,11 +77,13 @@ require_once '/var/www/src/includes/admin/navbar.php';
         <div class="row g-3">
             <div class="col-md-6">
                 <label for="supplier_name" class="form-label">Tên nhà cung cấp <span class="text-danger">*</span></label>
-                <input type="text" class="form-control" id="supplier_name" name="supplier_name" maxlength="200" value="<?= htmlspecialchars($fields['supplier_name']) ?>" required>
+                <input type="text" class="form-control" id="supplier_name" name="supplier_name" maxlength="200"
+                       value="<?= htmlspecialchars($fields['supplier_name']) ?>" required>
             </div>
             <div class="col-md-6">
                 <label for="contact_name" class="form-label">Người liên hệ</label>
-                <input type="text" class="form-control" id="contact_name" name="contact_name" maxlength="100" value="<?= htmlspecialchars($fields['contact_name']) ?>">
+                <input type="text" class="form-control" id="contact_name" name="contact_name" maxlength="100"
+                       value="<?= htmlspecialchars($fields['contact_name']) ?>">
             </div>
             <div class="col-md-6">
                 <label for="phone" class="form-label">Số điện thoại</label>
@@ -89,19 +91,23 @@ require_once '/var/www/src/includes/admin/navbar.php';
             </div>
             <div class="col-md-6">
                 <label for="address" class="form-label">Địa chỉ</label>
-                <input type="text" class="form-control" id="address" name="address" maxlength="200" value="<?= htmlspecialchars($fields['address']) ?>">
+                <input type="text" class="form-control" id="address" name="address" maxlength="200"
+                       value="<?= htmlspecialchars($fields['address']) ?>">
             </div>
             <div class="col-md-4">
                 <label for="city" class="form-label">Thành phố</label>
-                <input type="text" class="form-control" id="city" name="city" maxlength="100" value="<?= htmlspecialchars($fields['city']) ?>">
+                <input type="text" class="form-control" id="city" name="city" maxlength="100"
+                       value="<?= htmlspecialchars($fields['city']) ?>">
             </div>
             <div class="col-md-4">
                 <label for="postal_code" class="form-label">Mã bưu chính</label>
-                <input type="text" class="form-control" id="postal_code" name="postal_code" maxlength="20" value="<?= htmlspecialchars($fields['postal_code']) ?>">
+                <input type="text" class="form-control" id="postal_code" name="postal_code" maxlength="20"
+                       value="<?= htmlspecialchars($fields['postal_code']) ?>">
             </div>
             <div class="col-md-4">
                 <label for="country" class="form-label">Quốc gia</label>
-                <input type="text" class="form-control" id="country" name="country" maxlength="100" value="<?= htmlspecialchars($fields['country']) ?>">
+                <input type="text" class="form-control" id="country" name="country" maxlength="100"
+                       value="<?= htmlspecialchars($fields['country']) ?>">
             </div>
         </div>
 

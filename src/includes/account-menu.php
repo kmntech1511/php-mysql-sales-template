@@ -21,12 +21,16 @@
 <script>
     document.addEventListener('DOMContentLoaded', () => {
         const menu = document.querySelector('[data-account-menu]');
-        if (!menu || !window.bootstrap?.Dropdown) return;
+        if (!menu || !window.bootstrap?.Dropdown) {
+            return;
+        }
 
         const button = menu.querySelector('[data-bs-toggle="dropdown"]');
         const dropdown = bootstrap.Dropdown.getOrCreateInstance(button);
         menu.addEventListener('pointerenter', event => {
-            if (event.pointerType === 'mouse') dropdown.show();
+            if (event.pointerType === 'mouse') {
+                dropdown.show();
+            }
         });
         menu.addEventListener('pointerleave', event => {
             if (event.pointerType === 'mouse' && !menu.querySelector('.dropdown-menu :focus')) {

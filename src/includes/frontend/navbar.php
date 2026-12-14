@@ -2,6 +2,8 @@
 $isLoggedIn = isset($_SESSION['customer_id']);
 
 $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+$isHomePage = $currentPath === '/';
+$isProductPage = in_array($currentPath, ['/products.php', '/products-api.php', '/product-detail.php'], true);
 ?>
 
 <nav class="navbar navbar-expand-lg store-navbar">
@@ -33,13 +35,15 @@ $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
             <ul class="navbar-nav me-auto">
 
                 <li class="nav-item">
-                    <a class="nav-link <?= $currentPath === '/' ? 'active' : '' ?>" href="/" <?= $currentPath === '/' ? 'aria-current="page"' : '' ?>>
+                    <a class="nav-link <?= $isHomePage ? 'active' : '' ?>" href="/"
+                       <?= $isHomePage ? 'aria-current="page"' : '' ?>>
                         <i class="fa-solid fa-house me-1" aria-hidden="true"></i>
                         Trang chủ
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link <?= in_array($currentPath, ['/products.php', '/products-api.php', '/product-detail.php'], true) ? 'active' : '' ?>" href="/products.php" <?= in_array($currentPath, ['/products.php', '/products-api.php', '/product-detail.php'], true) ? 'aria-current="page"' : '' ?>>
+                    <a class="nav-link <?= $isProductPage ? 'active' : '' ?>" href="/products.php"
+                       <?= $isProductPage ? 'aria-current="page"' : '' ?>>
                         <i class="fa-solid fa-mobile-screen-button me-1" aria-hidden="true"></i>
                         Sản phẩm
                     </a>
