@@ -1,9 +1,8 @@
 <?php
 $pageTitle = 'Sửa sản phẩm';
 require_once '/var/www/src/config/session.php';
-requireAdmin();
-
 require_once '/var/www/src/config/database.php';
+requireBackOfficeAccess($conn);
 require_once '/var/www/src/includes/admin/product-images.php';
 
 $productID = isset($_GET['id']) ? (int) $_GET['id'] : 0;

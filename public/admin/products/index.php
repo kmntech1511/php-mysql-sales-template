@@ -1,9 +1,8 @@
 <?php
 $pageTitle = 'Quản lý sản phẩm';
 require_once '/var/www/src/config/session.php';
-requireAdmin();
-
 require_once '/var/www/src/config/database.php';
+requireBackOfficeAccess($conn);
 
 $keyword = trim((string) filter_input(INPUT_GET, 'keyword'));
 $categoryID = (int) filter_input(INPUT_GET, 'category', FILTER_VALIDATE_INT);

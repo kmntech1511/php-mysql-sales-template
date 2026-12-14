@@ -1,9 +1,8 @@
 <?php
 $pageTitle = 'Sửa nhà cung cấp';
 require_once '/var/www/src/config/session.php';
-requireAdmin();
-
 require_once '/var/www/src/config/database.php';
+requireBackOfficeAccess($conn);
 
 $supplierID = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 if ($supplierID <= 0) {

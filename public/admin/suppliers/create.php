@@ -1,9 +1,8 @@
 <?php
 $pageTitle = 'Thêm nhà cung cấp';
 require_once '/var/www/src/config/session.php';
-requireAdmin();
-
 require_once '/var/www/src/config/database.php';
+requireBackOfficeAccess($conn);
 
 $error = '';
 $fields = [

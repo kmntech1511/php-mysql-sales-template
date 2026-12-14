@@ -3,9 +3,8 @@
 $pageTitle = 'Thêm người giao hàng';
 
 require_once '/var/www/src/config/session.php';
-requireAdmin();
-
 require_once '/var/www/src/config/database.php';
+requireBackOfficeAccess($conn);
 
 $error = '';
 

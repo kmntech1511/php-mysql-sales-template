@@ -1,5 +1,9 @@
 <?php
 $isLoggedIn = isset($_SESSION['customer_id']);
+if ($isLoggedIn) {
+    require_once '/var/www/src/config/database.php';
+}
+$hasBackOfficeAccess = $isLoggedIn && canAccessBackOffice($conn);
 
 $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 $isHomePage = $currentPath === '/';
@@ -52,7 +56,7 @@ $isProductPage = in_array($currentPath, ['/products.php', '/products-api.php', '
             </ul>
 
             <div class="d-flex flex-wrap gap-2">
-                <?php if (isAdmin()): ?>
+                <?php if ($hasBackOfficeAccess): ?>
                     <a class="btn btn-outline-store btn-sm" href="/admin/">
                         <i class="fa-solid fa-gauge-high me-1" aria-hidden="true"></i>
                         Về trang quản trị

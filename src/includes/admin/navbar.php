@@ -8,8 +8,11 @@ $navigationItems = [
     ['/admin/suppliers/', '/admin/suppliers', 'fa-truck-ramp-box', 'Nhà cung cấp'],
     ['/admin/orders/', '/admin/orders', 'fa-clipboard-list', 'Đơn hàng'],
     ['/admin/shippers/', '/admin/shippers', 'fa-truck-fast', 'Người giao hàng'],
-    ['/admin/accounts/', '/admin/accounts/', 'fa-users', 'Tài khoản'],
 ];
+
+if (isAdmin()) {
+    $navigationItems[] = ['/admin/accounts/', '/admin/accounts/', 'fa-users', 'Tài khoản'];
+}
 ?>
 
 <nav class="navbar navbar-expand-xxl navbar-light admin-navbar">

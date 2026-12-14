@@ -3,9 +3,8 @@
 $pageTitle = 'Quản lý đơn hàng';
 
 require_once '/var/www/src/config/session.php';
-requireAdmin();
-
 require_once '/var/www/src/config/database.php';
+requireBackOfficeAccess($conn);
 
 $statuses = [
     'Pending' => ['Chờ xác nhận', 'bg-warning text-dark'],

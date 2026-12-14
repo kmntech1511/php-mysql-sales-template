@@ -1,8 +1,7 @@
 <?php
 require_once '/var/www/src/config/session.php';
-requireAdmin();
-
 require_once '/var/www/src/config/database.php';
+requireBackOfficeAccess($conn);
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: /admin/suppliers/');

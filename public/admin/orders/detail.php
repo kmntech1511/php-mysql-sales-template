@@ -3,9 +3,8 @@
 $pageTitle = 'Chi tiết đơn hàng';
 
 require_once '/var/www/src/config/session.php';
-requireAdmin();
-
 require_once '/var/www/src/config/database.php';
+requireBackOfficeAccess($conn);
 
 $orderID = isset($_GET['id'])
     ? (int) $_GET['id']
