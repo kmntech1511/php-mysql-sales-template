@@ -23,7 +23,11 @@ function loadProfile(mysqli $conn, int $customerID, bool $lock = false): ?array
 {
     $sql = "
         SELECT c.CustomerName, c.Email, c.Phone, e.EmployeeID,
-               e.FirstName, e.LastName, e.BirthDate, e.Photo, e.Notes, e.IsActive
+               COALESCE(c.FirstName, e.FirstName) AS FirstName,
+               COALESCE(c.LastName, e.LastName) AS LastName,
+               CASE WHEN c.FirstName IS NULL THEN e.BirthDate ELSE c.BirthDate END AS BirthDate,
+               CASE WHEN c.FirstName IS NULL THEN e.Photo ELSE c.Photo END AS Photo,
+               e.Notes, e.IsActive
         FROM customers AS c
         LEFT JOIN employees AS e ON e.CustomerID = c.CustomerID
         WHERE c.CustomerID = ? AND c.Email IS NOT NULL AND c.PasswordHash IS NOT NULL
@@ -48,13 +52,13 @@ if (!$profile || ($customerID !== $signedInID && !$profile['IsActive'])) {
 
 $avatarDirectory = dirname(__DIR__) . '/src/uploads/avatars';
 $photoPath = avatarPath($avatarDirectory, $profile['Photo']);
-$canEditEmployeeProfile = ($customerID === 1 && isAdmin()) || (bool) $profile['IsActive'];
+$isEmployeeProfile = $customerID === 1 || (bool) $profile['IsActive'];
 $profileUrl = '/profile.php' . ($customerID === $signedInID ? '' : '?customer=' . $customerID);
 $avatarUrl = $profileUrl . ($customerID === $signedInID ? '?' : '&') . 'avatar=1';
 $role = $customerID === 1 ? 'Quản trị viên' : ($profile['IsActive'] ? 'Nhân viên' : 'Khách hàng');
 
 if (isset($_GET['avatar'])) {
-    if (!$canEditEmployeeProfile || $photoPath === null) {
+    if ($photoPath === null) {
         http_response_code(404);
         exit;
     }
@@ -84,13 +88,14 @@ $errors = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $token = $_POST['profile_token'] ?? '';
-    if (!$canEditEmployeeProfile || !is_string($token) || !hash_equals($profileToken, $token)) {
+    if (!is_string($token) || !hash_equals($profileToken, $token)) {
         http_response_code(403);
         exit('Bạn không có quyền cập nhật hồ sơ này hoặc phiên đã hết hạn.');
     }
 
     $lastName = trim((string) filter_input(INPUT_POST, 'last_name'));
     $firstName = trim((string) filter_input(INPUT_POST, 'first_name'));
+    $customerName = trim($lastName . ' ' . $firstName);
     $birthDate = trim((string) filter_input(INPUT_POST, 'birth_date'));
     if (isAdmin()) {
         $notes = trim((string) filter_input(INPUT_POST, 'notes'));
@@ -98,6 +103,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!preg_match('/\A.{0,50}\z/u', $lastName) || !preg_match('/\A.{1,50}\z/u', $firstName)) {
         $errors[] = 'Vui lòng nhập tên và giữ mỗi phần họ, tên trong tối đa 50 ký tự.';
+    } elseif (mb_strlen($customerName, 'UTF-8') > 100) {
+        $errors[] = 'Họ tên tài khoản chỉ được dài tối đa 100 ký tự.';
     }
     $birthDateForStorage = null;
     if ($birthDate !== '') {
@@ -139,7 +146,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
             $conn->begin_transaction();
             $current = loadProfile($conn, $customerID, true);
-            if (!$current || ($customerID !== 1 && !$current['IsActive'])) {
+            if (!$current || ($customerID !== $signedInID && !$current['IsActive'])) {
                 throw new DomainException('Quyền cập nhật hồ sơ đã thay đổi. Vui lòng tải lại trang.');
             }
 
@@ -154,19 +161,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             $photo = $newPhoto ?? $current['Photo'];
+            $conn->execute_query("
+                UPDATE customers
+                SET CustomerName = ?, LastName = ?, FirstName = ?, BirthDate = ?, Photo = ?
+                WHERE CustomerID = ?
+            ", [$customerName, $lastName, $firstName, $birthDateForStorage, $photo, $customerID]);
+
             $savedNotes = isAdmin() ? ($notes === '' ? null : $notes) : $current['Notes'];
-            if ($current['EmployeeID'] === null) {
+            if ($customerID === 1 && $current['EmployeeID'] === null) {
                 $conn->execute_query("
                     INSERT INTO employees (CustomerID, LastName, FirstName, BirthDate, Photo, Notes)
                     VALUES (?, ?, ?, ?, ?, ?)
                 ", [$customerID, $lastName, $firstName, $birthDateForStorage, $photo, $savedNotes]);
-            } else {
+            } elseif ($current['EmployeeID'] !== null) {
                 $conn->execute_query("
                     UPDATE employees SET LastName = ?, FirstName = ?, BirthDate = ?, Photo = ?, Notes = ?
                     WHERE CustomerID = ?
                 ", [$lastName, $firstName, $birthDateForStorage, $photo, $savedNotes, $customerID]);
             }
             $conn->commit();
+
+            if ($customerID === $signedInID) {
+                $_SESSION['customer_name'] = $customerName;
+            }
 
             if ($newPhoto !== null && ($oldPhotoPath = avatarPath($avatarDirectory, $current['Photo'])) !== null) {
                 @unlink($oldPhotoPath);
@@ -202,7 +219,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                 <a class="d-inline-block mb-3" href="/admin/accounts/">Về danh sách tài khoản</a>
             <?php endif; ?>
             <div class="d-flex align-items-center gap-3 mb-4">
-                <?php if ($canEditEmployeeProfile && $photoPath !== null): ?>
+                <?php if ($photoPath !== null): ?>
                     <img class="rounded-circle object-fit-cover" src="<?= htmlspecialchars($avatarUrl) ?>"
                          width="72" height="72" alt="Ảnh đại diện">
                 <?php else: ?>
@@ -221,7 +238,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                 <dd class="col-sm-8 text-break"><?= htmlspecialchars($profile['Email']) ?></dd>
                 <dt class="col-sm-4">Số điện thoại</dt>
                 <dd class="col-sm-8"><?= htmlspecialchars($profile['Phone'] ?: 'Chưa cập nhật') ?></dd>
-                <?php if ($canEditEmployeeProfile && $profile['EmployeeID'] !== null): ?>
+                <?php if ($isEmployeeProfile && $profile['EmployeeID'] !== null): ?>
                     <dt class="col-sm-4">Mã nhân viên</dt>
                     <dd class="col-sm-8"><?= (int) $profile['EmployeeID'] ?></dd>
                 <?php endif; ?>
@@ -234,44 +251,42 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                 <p class="alert alert-danger" role="alert"><?= htmlspecialchars($message) ?></p>
             <?php endforeach; ?>
 
-            <?php if ($canEditEmployeeProfile): ?>
-                <form method="post" enctype="multipart/form-data" action="<?= htmlspecialchars($profileUrl) ?>">
-                    <input type="hidden" name="profile_token" value="<?= $profileToken ?>">
-                    <div class="row g-3">
-                        <div class="col-sm-5">
-                            <label class="form-label" for="last-name">Họ</label>
-                            <input class="form-control" id="last-name" name="last_name" maxlength="50"
-                                   value="<?= htmlspecialchars($lastName) ?>">
-                        </div>
-                        <div class="col-sm-7">
-                            <label class="form-label" for="first-name">Tên</label>
-                            <input class="form-control" id="first-name" name="first_name" maxlength="50" required
-                                   value="<?= htmlspecialchars($firstName) ?>">
-                        </div>
-                        <div class="col-sm-5">
-                            <label class="form-label" for="birth-date">Ngày sinh</label>
-                            <input class="form-control" type="text" id="birth-date" name="birth_date"
-                                   placeholder="dd/mm/yyyy" maxlength="10"
-                                   aria-describedby="birth-date-format" value="<?= htmlspecialchars($birthDate) ?>">
-                            <div id="birth-date-format" class="form-text">Định dạng dd/mm/yyyy</div>
-                        </div>
-                        <div class="col-sm-7">
-                            <label class="form-label" for="avatar">Ảnh đại diện</label>
-                            <input class="form-control" type="file" id="avatar" name="avatar"
-                                   accept="image/jpeg,image/png,image/webp" aria-describedby="avatar-help">
-                            <div id="avatar-help" class="form-text">JPG, PNG hoặc WebP, tối đa 2 MB.</div>
-                        </div>
-                        <?php if (isAdmin()): ?>
-                            <div class="col-12">
-                                <label class="form-label" for="notes">Ghi chú nội bộ</label>
-                                <textarea class="form-control" id="notes" name="notes" rows="3"
-                                          maxlength="2000"><?= htmlspecialchars($notes) ?></textarea>
-                            </div>
-                        <?php endif; ?>
+            <form method="post" enctype="multipart/form-data" action="<?= htmlspecialchars($profileUrl) ?>">
+                <input type="hidden" name="profile_token" value="<?= $profileToken ?>">
+                <div class="row g-3">
+                    <div class="col-sm-5">
+                        <label class="form-label" for="last-name">Họ</label>
+                        <input class="form-control" id="last-name" name="last_name" maxlength="50"
+                               value="<?= htmlspecialchars($lastName) ?>">
                     </div>
-                    <button type="submit" class="btn btn-store mt-4">Lưu hồ sơ</button>
-                </form>
-            <?php endif; ?>
+                    <div class="col-sm-7">
+                        <label class="form-label" for="first-name">Tên</label>
+                        <input class="form-control" id="first-name" name="first_name" maxlength="50" required
+                               value="<?= htmlspecialchars($firstName) ?>">
+                    </div>
+                    <div class="col-sm-5">
+                        <label class="form-label" for="birth-date">Ngày sinh</label>
+                        <input class="form-control" type="text" id="birth-date" name="birth_date"
+                               placeholder="dd/mm/yyyy" maxlength="10"
+                               aria-describedby="birth-date-format" value="<?= htmlspecialchars($birthDate) ?>">
+                        <div id="birth-date-format" class="form-text">Định dạng dd/mm/yyyy</div>
+                    </div>
+                    <div class="col-sm-7">
+                        <label class="form-label" for="avatar">Ảnh đại diện</label>
+                        <input class="form-control" type="file" id="avatar" name="avatar"
+                               accept="image/jpeg,image/png,image/webp" aria-describedby="avatar-help">
+                        <div id="avatar-help" class="form-text">JPG, PNG hoặc WebP, tối đa 2 MB.</div>
+                    </div>
+                    <?php if (isAdmin()): ?>
+                        <div class="col-12">
+                            <label class="form-label" for="notes">Ghi chú nội bộ</label>
+                            <textarea class="form-control" id="notes" name="notes" rows="3"
+                                      maxlength="2000"><?= htmlspecialchars($notes) ?></textarea>
+                        </div>
+                    <?php endif; ?>
+                </div>
+                <button type="submit" class="btn btn-store mt-4">Lưu hồ sơ</button>
+            </form>
         </div>
     </section>
 </main>

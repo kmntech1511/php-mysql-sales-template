@@ -29,11 +29,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($action === 'grant') {
         $sql = "
-            INSERT INTO employees (CustomerID, LastName, FirstName)
+            INSERT INTO employees (CustomerID, LastName, FirstName, BirthDate, Photo)
             SELECT CustomerID,
-                   IF(INSTR(TRIM(CustomerName), ' ') > 0,
-                      LEFT(SUBSTRING_INDEX(TRIM(CustomerName), ' ', 1), 50), ''),
-                   LEFT(TRIM(SUBSTRING(TRIM(CustomerName), INSTR(TRIM(CustomerName), ' ') + 1)), 50)
+                   COALESCE(LastName, IF(INSTR(TRIM(CustomerName), ' ') > 0,
+                       LEFT(SUBSTRING_INDEX(TRIM(CustomerName), ' ', 1), 50), '')),
+                   COALESCE(FirstName, LEFT(TRIM(SUBSTRING(
+                       TRIM(CustomerName), INSTR(TRIM(CustomerName), ' ') + 1
+                   )), 50)),
+                   BirthDate,
+                   Photo
             FROM customers
             WHERE CustomerID = ? AND Email IS NOT NULL AND PasswordHash IS NOT NULL
             ON DUPLICATE KEY UPDATE IsActive = TRUE

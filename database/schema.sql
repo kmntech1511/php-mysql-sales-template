@@ -20,6 +20,10 @@ CREATE TABLE suppliers (
 CREATE TABLE customers (
     CustomerID INT AUTO_INCREMENT PRIMARY KEY,
     CustomerName VARCHAR(100) NOT NULL,
+    LastName VARCHAR(50) NULL,
+    FirstName VARCHAR(50) NULL,
+    BirthDate DATE NULL,
+    Photo VARCHAR(255) NULL,
     ContactName VARCHAR(100),
     Address VARCHAR(200),
     City VARCHAR(100),
