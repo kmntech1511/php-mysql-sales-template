@@ -17,7 +17,17 @@ $categoryResult->free();
 
 // 2. Nhận điều kiện tìm kiếm và lọc từ URL (phương thức GET)
 $categoryID = isset($_GET['category']) ? (int) $_GET['category'] : 0;
-$keyword = isset($_GET['keyword']) ? trim($_GET['keyword']) : '';
+$keyword = trim((string) filter_input(INPUT_GET, 'keyword'));
+$sortOptions = [
+    'newest' => ['Mới nhất', 'p.ProductID DESC'],
+    'price_asc' => ['Giá thấp đến cao', 'p.Price ASC, p.ProductID DESC'],
+    'price_desc' => ['Giá cao đến thấp', 'p.Price DESC, p.ProductID DESC'],
+];
+$sort = (string) filter_input(INPUT_GET, 'sort');
+if (!isset($sortOptions[$sort])) {
+    $sort = 'newest';
+}
+$pageFilters = ['keyword' => $keyword, 'category' => $categoryID, 'sort' => $sort];
 
 // 3. Cấu hình phân trang
 $itemsPerPage = 6;
@@ -70,6 +80,7 @@ $sql = "
         p.ProductCode,
         p.ProductName,
         p.Price,
+        p.StockQuantity,
         c.CategoryName,
         (
             SELECT pi.ImageFile
@@ -88,7 +99,7 @@ if ($categoryID > 0) {
 if ($keyword !== '') {
     $sql .= " AND (p.ProductName LIKE ? OR p.ProductCode LIKE ?) ";
 }
-$sql .= " ORDER BY p.ProductID DESC LIMIT ? OFFSET ? ";
+$sql .= ' ORDER BY ' . $sortOptions[$sort][1] . ' LIMIT ? OFFSET ? ';
 
 $stmt = $conn->prepare($sql);
 if ($categoryID > 0 && $keyword !== '') {
@@ -117,7 +128,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
 
     <!-- Form tìm kiếm và lọc -->
     <form method="get" action="/products.php" class="row g-3 mb-4">
-        <div class="col-md-6 col-lg-4">
+        <div class="col-md-6 col-lg-3">
             <label for="keyword" class="form-label">Tìm sản phẩm</label>
             <input
                 type="text"
@@ -125,11 +136,11 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                 id="keyword"
                 class="form-control"
                 value="<?= htmlspecialchars($keyword) ?>"
-                placeholder="Nhập tên sản phẩm cầm tìm"
+                placeholder="Nhập tên hoặc mã sản phẩm"
             >
         </div>
 
-        <div class="col-md-6 col-lg-4">
+        <div class="col-md-6 col-lg-3">
             <label for="category" class="form-label">Danh mục</label>
             <select name="category" id="category" class="form-select">
                 <option value="0">Tất cả danh mục</option>
@@ -144,7 +155,16 @@ require_once '/var/www/src/includes/frontend/navbar.php';
             </select>
         </div>
 
-        <div class="col-md-auto align-self-end">
+        <div class="col-md-6 col-lg-3">
+            <label for="sort" class="form-label">Sắp xếp</label>
+            <select name="sort" id="sort" class="form-select">
+                <?php foreach ($sortOptions as $value => [$label]): ?>
+                    <option value="<?= $value ?>" <?= $sort === $value ? 'selected' : '' ?>><?= $label ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+
+        <div class="col-md-auto align-self-end d-flex flex-wrap gap-2">
             <button type="submit" class="btn btn-primary">
                 <i class="fa-solid fa-magnifying-glass me-2" aria-hidden="true"></i>Tìm kiếm
             </button>
@@ -160,45 +180,11 @@ require_once '/var/www/src/includes/frontend/navbar.php';
 
     <?php if ($result->num_rows > 0): ?>
 
-        <div class="row g-4">
+        <div class="row g-3 g-lg-4">
+            <?php $showProductCategory = true; ?>
             <?php while ($product = $result->fetch_assoc()): ?>
-                <div class="col-md-6 col-lg-4">
-                    <div class="card h-100">
-                        <?php if (!empty($product['ImageFile'])): ?>
-                            <div class="bg-light d-flex align-items-center justify-content-center p-3" style="height: 260px;">
-                                <img
-                                    src="/uploads/products/<?= htmlspecialchars($product['ImageFile']) ?>"
-                                    alt="<?= htmlspecialchars($product['ProductName']) ?>"
-                                    style="width: 100%; height: 100%; object-fit: contain;"
-                                >
-                            </div>
-                        <?php else: ?>
-                            <div class="bg-light d-flex align-items-center justify-content-center text-muted" style="height: 260px;">
-                                Chưa có hình ảnh
-                            </div>
-                        <?php endif; ?>
-
-                        <div class="card-body d-flex flex-column">
-                            <p class="text-muted small mb-1">
-                                <?= htmlspecialchars($product['CategoryName']) ?>
-                            </p>
-                            <h5 class="card-title">
-                                <?= htmlspecialchars($product['ProductName']) ?>
-                            </h5>
-                            <p class="text-muted small">
-                                Mã sản phẩm: <?= htmlspecialchars($product['ProductCode']) ?>
-                            </p>
-                            <p class="fw-bold fs-5 mb-3">
-                                <?= number_format((float) $product['Price'], 0, ',', '.') ?> đ
-                            </p>
-                            <a
-                                href="/product-detail.php?id=<?= (int) $product['ProductID'] ?>"
-                                class="btn btn-outline-primary mt-auto"
-                            >
-                                <i class="fa-regular fa-eye me-2" aria-hidden="true"></i>Xem chi tiết
-                            </a>
-                        </div>
-                    </div>
+                <div class="col-6 col-lg-4">
+                    <?php require '/var/www/src/includes/frontend/product-card.php'; ?>
                 </div>
             <?php endwhile; ?>
         </div>
@@ -209,40 +195,28 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                 <ul class="pagination justify-content-center flex-wrap">               
                     <!-- Nút Trước -->
                     <?php
-                    $previousQuery = http_build_query([
-                        'keyword' => $keyword,
-                        'category' => $categoryID,
-                        'page' => max(1, $page - 1)
-                    ]);
+                    $previousQuery = http_build_query($pageFilters + ['page' => max(1, $page - 1)]);
                     ?>
                     <li class="page-item <?= $page <= 1 ? 'disabled' : '' ?>">
-                        <a class="page-link" href="/products.php?<?= $previousQuery ?>">&laquo; Trước</a>
+                        <a class="page-link" href="/products.php?<?= htmlspecialchars($previousQuery) ?>">&laquo; Trước</a>
                     </li>
 
                     <!-- Các số trang -->
                     <?php for ($pageNumber = 1; $pageNumber <= $totalPages; $pageNumber++): ?>
                         <?php
-                        $query = http_build_query([
-                            'keyword' => $keyword,
-                            'category' => $categoryID,
-                            'page' => $pageNumber
-                        ]);
+                        $query = http_build_query($pageFilters + ['page' => $pageNumber]);
                         ?>
                         <li class="page-item <?= $pageNumber === $page ? 'active' : '' ?>">
-                            <a class="page-link" href="/products.php?<?= $query ?>"><?= $pageNumber ?></a>
+                            <a class="page-link" href="/products.php?<?= htmlspecialchars($query) ?>"><?= $pageNumber ?></a>
                         </li>
                     <?php endfor; ?>
 
                     <!-- Nút Sau -->
                     <?php
-                    $nextQuery = http_build_query([
-                        'keyword' => $keyword,
-                        'category' => $categoryID,
-                        'page' => min($totalPages, $page + 1)
-                    ]);
+                    $nextQuery = http_build_query($pageFilters + ['page' => min($totalPages, $page + 1)]);
                     ?>
                     <li class="page-item <?= $page >= $totalPages ? 'disabled' : '' ?>">
-                        <a class="page-link" href="/products.php?<?= $nextQuery ?>">Sau &raquo;</a>
+                        <a class="page-link" href="/products.php?<?= htmlspecialchars($nextQuery) ?>">Sau &raquo;</a>
                     </li>
 
                 </ul>

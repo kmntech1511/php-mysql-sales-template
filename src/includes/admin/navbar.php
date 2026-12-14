@@ -2,7 +2,7 @@
 $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 ?>
 
-<nav class="navbar navbar-expand-xl navbar-light admin-navbar">
+<nav class="navbar navbar-expand-xxl navbar-light admin-navbar">
     <div class="container">
         <button
             class="navbar-toggler"

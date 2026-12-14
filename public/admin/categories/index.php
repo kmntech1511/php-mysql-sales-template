@@ -24,8 +24,8 @@ require_once '/var/www/src/includes/admin/navbar.php';
 ?>
 
 <div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2>Quản lý danh mục</h2>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h2 class="mb-0">Quản lý danh mục</h2>
         <a href="/admin/categories/create.php" class="btn btn-primary"><i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Thêm danh mục</a>
     </div>
 
@@ -44,7 +44,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
                     <tr>
                         <td><?= $category['CategoryID'] ?></td>
                         <td><?= htmlspecialchars($category['CategoryName']) ?></td>
-                        <td><?= htmlspecialchars($category['Description'] ?? '') ?></td>
+                        <td class="text-wrap text-break"><?= htmlspecialchars($category['Description'] ?? '') ?></td>
                         <td>
                             <a href="/admin/categories/edit.php?id=<?= $category['CategoryID'] ?>" class="btn btn-sm btn-warning"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i><span class="visually-hidden">Sửa</span></a>
                             <form

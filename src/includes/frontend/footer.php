@@ -14,8 +14,10 @@
                 <h2 class="h6 text-white fw-bold mb-3">Mua sắm</h2>
                 <ul class="list-unstyled d-grid gap-2 mb-0">
                     <li><a href="/products.php"><i class="fa-solid fa-mobile-screen-button me-2" aria-hidden="true"></i>Tất cả sản phẩm</a></li>
-                    <li><a href="/cart.php"><i class="fa-solid fa-cart-shopping me-2" aria-hidden="true"></i>Giỏ hàng</a></li>
-                    <li><a href="/checkout.php"><i class="fa-regular fa-credit-card me-2" aria-hidden="true"></i>Thanh toán</a></li>
+                    <?php if (!isAdmin()): ?>
+                        <li><a href="/cart.php"><i class="fa-solid fa-cart-shopping me-2" aria-hidden="true"></i>Giỏ hàng</a></li>
+                        <li><a href="/checkout.php"><i class="fa-regular fa-credit-card me-2" aria-hidden="true"></i>Thanh toán</a></li>
+                    <?php endif; ?>
                 </ul>
             </div>
             <div class="col-6 col-lg-3">

@@ -123,6 +123,16 @@ require_once '/var/www/src/includes/admin/navbar.php';
         box-shadow: 0 3px 12px rgba(27, 55, 75, .04);
     }
 
+    .dashboard-stat-link {
+        display: block;
+        text-decoration: none;
+    }
+
+    .dashboard-stat-link:hover,
+    .dashboard-stat-link:focus-visible {
+        border-color: var(--admin-blue);
+    }
+
     .dashboard-stat-top {
         display: flex;
         align-items: center;
@@ -131,7 +141,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
         margin-bottom: 16px;
         color: var(--admin-muted);
         font-size: .9rem;
-        font-weight: 550;
+        font-weight: 500;
     }
 
     .dashboard-stat-icon {
@@ -148,8 +158,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
     .dashboard-stat-value {
         color: var(--admin-ink);
         font-size: clamp(1.35rem, 2.4vw, 1.8rem);
-        font-weight: 750;
-        letter-spacing: -.035em;
+        font-weight: 700;
         line-height: 1.2;
     }
 
@@ -319,67 +328,18 @@ require_once '/var/www/src/includes/admin/navbar.php';
             </section>
         </div>
         <div class="col-12 col-sm-6 col-xl-3">
-            <section class="dashboard-stat">
+            <a class="dashboard-stat dashboard-stat-link" href="/admin/orders/?status=processing">
                 <div class="dashboard-stat-top">
                     <span>Đơn cần xử lý</span>
                     <span class="dashboard-stat-icon"><i class="fa-solid fa-clock" aria-hidden="true"></i></span>
                 </div>
                 <div class="dashboard-stat-value"><?= number_format($processingCount) ?></div>
-                <div class="dashboard-stat-note">Đang chờ hoặc đang giao</div>
-            </section>
+                <div class="dashboard-stat-note">Xem đơn đang xử lý <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i></div>
+            </a>
         </div>
     </div>
 
-    <div class="row g-3 mb-4">
-        <div class="col-12 col-xl-8">
-            <section class="dashboard-panel">
-                <div class="dashboard-panel-heading">
-                    <div>
-                        <h3>Doanh thu theo tháng</h3>
-                        <p>12 tháng gần nhất · Không tính đơn đã hủy</p>
-                    </div>
-                    <span class="dashboard-stat-icon"><i class="fa-solid fa-chart-line" aria-hidden="true"></i></span>
-                </div>
-                <div class="dashboard-chart-wrap">
-                    <canvas id="revenueChart" role="img" aria-label="Biểu đồ doanh thu theo tháng trong 12 tháng gần nhất"></canvas>
-                </div>
-                <p class="dashboard-stat-note mt-3 mb-0">
-                    Doanh thu được tính từ tổng tiền đã lưu trên các đơn hàng chưa bị hủy.
-                </p>
-            </section>
-        </div>
-        <div class="col-12 col-xl-4">
-            <section class="dashboard-panel">
-                <div class="dashboard-panel-heading">
-                    <div>
-                        <h3>Tình trạng đơn hàng</h3>
-                        <p>Số đơn hiện có theo trạng thái</p>
-                    </div>
-                    <span class="dashboard-stat-icon"><i class="fa-solid fa-list-check" aria-hidden="true"></i></span>
-                </div>
-                <?php
-                $statusGroups = [
-                    ['Pending', 'Chờ xác nhận', 'pending'],
-                    ['Confirmed', 'Đã xác nhận', ''],
-                    ['Shipping', 'Đang giao', 'shipping'],
-                    ['Completed', 'Hoàn thành', 'completed'],
-                    ['Cancelled', 'Đã hủy', 'cancelled']
-                ];
-                ?>
-                <?php foreach ($statusGroups as [$status, $label, $dotClass]): ?>
-                    <a class="dashboard-status-link" href="/admin/orders/">
-                        <span>
-                            <i class="dashboard-status-dot <?= $dotClass ?>" aria-hidden="true"></i>
-                            <?= htmlspecialchars($label) ?>
-                        </span>
-                        <strong><?= number_format($statusCounts[$status] ?? 0) ?></strong>
-                    </a>
-                <?php endforeach; ?>
-            </section>
-        </div>
-    </div>
-
-    <section class="dashboard-panel">
+    <section class="dashboard-panel mb-4">
         <div class="dashboard-panel-heading">
             <div>
                 <h3>Đơn hàng gần đây</h3>
@@ -441,6 +401,55 @@ require_once '/var/www/src/includes/admin/navbar.php';
         </div>
     </section>
 
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-xl-8">
+            <section class="dashboard-panel">
+                <div class="dashboard-panel-heading">
+                    <div>
+                        <h3>Doanh thu theo tháng</h3>
+                        <p>12 tháng gần nhất · Không tính đơn đã hủy</p>
+                    </div>
+                    <span class="dashboard-stat-icon"><i class="fa-solid fa-chart-line" aria-hidden="true"></i></span>
+                </div>
+                <div class="dashboard-chart-wrap">
+                    <canvas id="revenueChart" role="img" aria-label="Biểu đồ doanh thu theo tháng trong 12 tháng gần nhất"></canvas>
+                </div>
+                <p class="dashboard-stat-note mt-3 mb-0">
+                    Doanh thu được tính từ tổng tiền đã lưu trên các đơn hàng chưa bị hủy.
+                </p>
+            </section>
+        </div>
+        <div class="col-12 col-xl-4">
+            <section class="dashboard-panel">
+                <div class="dashboard-panel-heading">
+                    <div>
+                        <h3>Tình trạng đơn hàng</h3>
+                        <p>Số đơn hiện có theo trạng thái</p>
+                    </div>
+                    <span class="dashboard-stat-icon"><i class="fa-solid fa-list-check" aria-hidden="true"></i></span>
+                </div>
+                <?php
+                $statusGroups = [
+                    ['Pending', 'Chờ xác nhận', 'pending'],
+                    ['Confirmed', 'Đã xác nhận', ''],
+                    ['Shipping', 'Đang giao', 'shipping'],
+                    ['Completed', 'Hoàn thành', 'completed'],
+                    ['Cancelled', 'Đã hủy', 'cancelled']
+                ];
+                ?>
+                <?php foreach ($statusGroups as [$status, $label, $dotClass]): ?>
+                    <a class="dashboard-status-link" href="/admin/orders/?status=<?= rawurlencode($status) ?>">
+                        <span>
+                            <i class="dashboard-status-dot <?= $dotClass ?>" aria-hidden="true"></i>
+                            <?= htmlspecialchars($label) ?>
+                        </span>
+                        <strong><?= number_format($statusCounts[$status] ?? 0) ?></strong>
+                    </a>
+                <?php endforeach; ?>
+            </section>
+        </div>
+    </div>
+
     <p class="text-muted small mt-3 mb-0">
         Đơn đã hủy không được tính vào doanh thu và giá trị đơn trung bình.
     </p>
@@ -455,6 +464,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
     };
 
     if (revenueCanvas && window.Chart) {
+        Chart.defaults.font.family = getComputedStyle(revenueCanvas).fontFamily;
         new Chart(revenueCanvas, {
             type: 'bar',
             data: {

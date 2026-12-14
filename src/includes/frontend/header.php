@@ -16,7 +16,8 @@
     >
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <link href="/assets/css/typography.css" rel="stylesheet">
 
     <style>
         :root {
@@ -36,7 +37,6 @@
             flex-direction: column;
             color: var(--store-ink);
             background: var(--store-background);
-            font-family: "Segoe UI", Arial, sans-serif;
         }
 
         main {
@@ -54,32 +54,27 @@
 
         .store-home-hero-panel {
             overflow: hidden;
-            background:
-                linear-gradient(90deg, rgba(234, 244, 251, .96) 0%, rgba(245, 249, 252, .9) 48%, rgba(225, 239, 248, .35) 100%),
-                url("https://img.freepik.com/free-vector/cerulean-blue-curve-frame-template_53876-99029.jpg?w=2000") center / cover no-repeat;
+            background: #eff6ff;
             border: 1px solid var(--store-border);
             border-radius: 12px;
         }
 
         .store-home-hero-copy {
-            padding: clamp(26px, 5vw, 58px);
+            padding: clamp(24px, 3vw, 38px) clamp(24px, 5vw, 58px);
         }
 
         .store-home-hero-copy h1 {
             margin: 0;
-            color: var(--store-ink);
-            font-size: clamp(2.15rem, 4vw, 3.35rem);
-            font-weight: 750;
-            letter-spacing: -.05em;
-            line-height: 1.08;
+            color: #fff;
+            font-size: var(--cellpt-hero-size);
+            line-height: 1.16;
         }
 
         .store-home-hero-copy > p {
             max-width: 560px;
-            margin: 18px 0 22px;
-            color: #526d80;
+            margin: 12px 0 16px;
+            color: #e2e8f0;
             font-size: 1.02rem;
-            line-height: 1.7;
         }
 
         .store-home-search {
@@ -120,46 +115,42 @@
         .store-home-all-link {
             display: inline-block;
             margin-top: 15px;
-            color: var(--store-blue-dark);
-            font-size: .92rem;
-            font-weight: 650;
+            color: #dbeafe;
+            font-size: var(--cellpt-text-small);
+            font-weight: 600;
             text-decoration: none;
         }
 
-        .store-home-all-link:hover,
+        .store-home-all-link:hover {
+            color: #fff;
+            text-decoration: underline;
+        }
+
         .store-home-section-link:hover {
             color: #245a80;
             text-decoration: underline;
         }
 
-        .store-home-hero-visual {
-            position: relative;
-            display: flex;
-            min-height: 350px;
-            align-items: center;
-            justify-content: center;
-            padding: 24px;
+        .store-home-hero-copy .store-eyebrow {
+            color: #dbeafe;
         }
 
-        .store-home-hero-visual > img {
-            width: min(100%, 440px);
-            max-height: 340px;
-            object-fit: contain;
-            mix-blend-mode: multiply;
+        .store-home-hero-image {
+            position: absolute;
+            z-index: -2;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
         }
 
-        .store-home-hero-placeholder {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 14px;
-            color: var(--store-blue-dark);
-            font-size: 1.05rem;
-            font-weight: 650;
-        }
-
-        .store-home-hero-placeholder i {
-            font-size: 6rem;
+        .store-home-hero-panel::before {
+            position: absolute;
+            z-index: -1;
+            inset: 0;
+            background: linear-gradient(90deg, rgba(8, 18, 35, .92), rgba(8, 18, 35, .74) 50%, rgba(8, 18, 35, .08) 100%);
+            content: "";
         }
 
         .store-home-category-nav {
@@ -242,9 +233,6 @@
 
         .store-home-section-heading h2 {
             margin: 3px 0 0;
-            font-size: clamp(1.3rem, 2.4vw, 1.75rem);
-            font-weight: 700;
-            letter-spacing: -.03em;
         }
 
         .store-home-section-icon {
@@ -261,8 +249,8 @@
 
         .store-home-section-link {
             color: var(--store-blue-dark);
-            font-size: .9rem;
-            font-weight: 650;
+            font-size: var(--cellpt-text-small);
+            font-weight: 600;
             text-decoration: none;
             white-space: nowrap;
         }
@@ -289,8 +277,6 @@
 
         .store-home-about h2 {
             margin: 6px 0 8px;
-            font-size: clamp(1.35rem, 2.5vw, 1.85rem);
-            font-weight: 700;
         }
 
         .store-home-about p {
@@ -317,11 +303,6 @@
         }
 
         body > .container.py-4 > h1,
-        body > main.container.py-5 > h1 {
-            font-weight: 700;
-            letter-spacing: -.035em;
-        }
-
         .store-navbar {
             background: var(--store-surface);
             border-bottom: 1px solid var(--store-border);
@@ -332,8 +313,8 @@
             align-items: center;
             gap: 10px;
             color: var(--store-ink);
-            font-weight: 750;
-            letter-spacing: -.03em;
+            font-weight: 700;
+            letter-spacing: -.015em;
         }
 
         .store-brand-mark {
@@ -345,13 +326,12 @@
             background: var(--store-blue);
             border-radius: 9px;
             font-size: 1.15rem;
-            font-weight: 800;
+            font-weight: 700;
         }
 
         .store-navbar .nav-link {
             padding: 12px 14px !important;
             color: #435047;
-            font-weight: 550;
         }
 
         .store-navbar .nav-link:hover,
@@ -460,8 +440,8 @@
         .store-eyebrow {
             color: var(--store-blue-dark);
             font-size: .78rem;
-            font-weight: 750;
-            letter-spacing: .12em;
+            font-weight: 600;
+            letter-spacing: .08em;
             text-transform: uppercase;
         }
 
@@ -471,10 +451,8 @@
 
         .store-hero h1 {
             max-width: 660px;
-            font-size: clamp(2.2rem, 5vw, 3.8rem);
-            font-weight: 750;
-            letter-spacing: -.045em;
-            line-height: 1.08;
+            font-size: var(--cellpt-hero-size);
+            line-height: 1.16;
         }
 
         .store-hero p {
@@ -499,9 +477,6 @@
 
         .store-section-heading h2 {
             margin: 0;
-            font-size: clamp(1.55rem, 3vw, 2rem);
-            font-weight: 700;
-            letter-spacing: -.035em;
         }
 
         .store-section-heading p {
@@ -576,6 +551,8 @@
         }
 
         .store-product-card {
+            display: flex;
+            flex-direction: column;
             overflow: hidden;
             height: 100%;
             background: #fff;
@@ -591,7 +568,8 @@
 
         .store-product-image {
             display: flex;
-            height: 230px;
+            flex: 0 0 auto;
+            aspect-ratio: 4 / 3;
             align-items: center;
             justify-content: center;
             padding: 20px;
@@ -606,7 +584,7 @@
 
         .store-product-body {
             display: flex;
-            min-height: 190px;
+            flex: 1;
             flex-direction: column;
             padding: 18px;
         }
@@ -626,7 +604,7 @@
 
         .store-product-body h3 {
             font-size: 1.05rem;
-            font-weight: 650;
+            font-weight: 700;
             line-height: 1.4;
         }
 
@@ -666,10 +644,10 @@
         }
 
         .store-product-price {
-            margin: auto 0 14px;
+            margin: 0 0 14px;
             color: var(--store-blue-dark);
             font-size: 1.2rem;
-            font-weight: 750;
+            font-weight: 700;
         }
 
         .store-about {
@@ -720,7 +698,7 @@
         }
 
         .card .card-title {
-            font-weight: 650;
+            font-weight: 700;
         }
 
         .table {
@@ -737,7 +715,19 @@
             background-color: var(--store-blue-dark) !important;
         }
 
+        @media (min-width: 992px) {
+            .store-home-hero-panel {
+                display: grid;
+                align-items: center;
+                min-height: clamp(24rem, 33vw, 29.25rem);
+            }
+        }
+
         @media (max-width: 991.98px) {
+            .store-home-hero-panel::before {
+                background: linear-gradient(90deg, rgba(8, 18, 35, .88), rgba(8, 18, 35, .66));
+            }
+
             .store-navbar .navbar-collapse {
                 padding: 8px 0 14px;
             }
@@ -757,11 +747,7 @@
             }
 
             .store-home-hero-copy {
-                padding: 25px 20px 12px;
-            }
-
-            .store-home-hero-copy h1 {
-                font-size: 2.25rem;
+                padding: 25px 20px;
             }
 
             .store-home-search {
@@ -771,15 +757,6 @@
             .store-home-search button {
                 padding-right: 10px;
                 padding-left: 10px;
-            }
-
-            .store-home-hero-visual {
-                min-height: 260px;
-                padding: 18px;
-            }
-
-            .store-home-hero-visual > img {
-                max-height: 250px;
             }
 
             .store-home-category-nav {
@@ -817,7 +794,6 @@
             }
 
             .store-product-image {
-                height: 165px;
                 padding: 12px;
             }
 
@@ -882,8 +858,6 @@
         body {
             color: var(--store-ink);
             background: var(--store-background);
-            font-family: "Manrope", "Segoe UI", Arial, sans-serif;
-            font-size: .94rem;
         }
         .store-navbar {
             position: sticky;
@@ -895,13 +869,13 @@
             backdrop-filter: blur(14px);
         }
         .store-navbar .container { min-height: 68px; }
-        .store-navbar .navbar-brand { color: var(--store-ink); font-weight: 800; }
+        .store-navbar .navbar-brand { color: var(--store-ink); font-weight: 700; }
         .store-brand-mark {
             width: 34px; height: 34px; border-radius: 10px;
             background: linear-gradient(135deg, #2563eb, #06b6d4);
             box-shadow: 0 7px 16px rgba(37,99,235,.22);
         }
-        .store-navbar .nav-link { color: #475569; font-size: .86rem; font-weight: 700; }
+        .store-navbar .nav-link { color: #475569; }
         .store-navbar .nav-link:hover, .store-navbar .nav-link.active { color: var(--store-blue); }
         .store-navbar .nav-link.active { position: relative; }
         .store-navbar .nav-link.active::after {
@@ -909,7 +883,6 @@
             background: var(--store-blue); border-radius: 99px; content: "";
         }
         .btn, .form-control, .form-select { border-radius: 10px; }
-        .btn { font-weight: 700; }
         .btn-store, .btn-primary, .btn-success {
             --bs-btn-bg: var(--store-blue); --bs-btn-border-color: var(--store-blue);
             --bs-btn-hover-bg: var(--store-blue-dark); --bs-btn-hover-border-color: var(--store-blue-dark);
@@ -923,7 +896,6 @@
             border: 1px solid var(--store-border); border-radius: 18px;
             box-shadow: 0 12px 35px rgba(15,23,42,.045);
         }
-        h1, h2, h3, h4, h5, h6 { letter-spacing: -.035em; }
         .card { border: 1px solid var(--store-border); border-radius: 16px; box-shadow: 0 8px 24px rgba(15,23,42,.045); }
         .card img, .bg-light { border-color: var(--store-border) !important; }
         .form-control, .form-select { border-color: #dbe3ee; padding: .72rem .85rem; }
@@ -967,7 +939,7 @@
         .store-navbar .badge.bump { animation: store-bump .45s ease; }
         @keyframes store-bump { 40% { transform: scale(1.28); } 100% { transform: scale(1); } }
         .store-home-hero-panel, .store-hero { position: relative; isolation: isolate; overflow: hidden; }
-        .store-home-hero-panel::before, .store-hero::before {
+        .store-hero::before {
             position: absolute; z-index: -1; top: -160px; right: -100px; width: 440px; height: 440px;
             background: radial-gradient(circle, rgba(37,99,235,.14), transparent 68%); border-radius: 50%; content: "";
         }

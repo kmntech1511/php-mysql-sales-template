@@ -1,5 +1,4 @@
 <?php
-$cartCount = array_sum($_SESSION['cart'] ?? []);
 $isLoggedIn = isset($_SESSION['customer_id']);
 
 $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
@@ -49,23 +48,20 @@ $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
             </ul>
 
             <div class="d-flex flex-wrap gap-2">
+                <?php if (isAdmin()): ?>
+                    <a class="btn btn-outline-store btn-sm" href="/admin/">
+                        <i class="fa-solid fa-gauge-high me-1" aria-hidden="true"></i>
+                        Về trang quản trị
+                    </a>
+                <?php else: ?>
+                    <a class="btn btn-outline-store btn-sm" href="/cart.php">
+                        <i class="fa-solid fa-cart-shopping me-1" aria-hidden="true"></i>
+                        Giỏ hàng
+                        <span class="badge text-bg-primary rounded-pill"><?= (int) array_sum($_SESSION['cart'] ?? []) ?></span>
+                    </a>
+                <?php endif; ?>
 
-                <a
-                    class="btn btn-outline-store btn-sm"
-                    href="/cart.php"
-                >
-                    <i class="fa-solid fa-cart-shopping me-1" aria-hidden="true"></i>
-                    Giỏ hàng <span class="badge text-bg-primary rounded-pill"><?= (int) $cartCount ?></span>
-                </a>
 <?php if ($isLoggedIn): ?>
-
-    <?php if (isAdmin()): ?>
-        <a class="btn btn-outline-store btn-sm" href="/admin/">
-            <i class="fa-solid fa-gauge-high me-1" aria-hidden="true"></i>
-            Về trang quản trị
-        </a>
-    <?php endif; ?>
-
     <?php require '/var/www/src/includes/account-menu.php'; ?>
 
 <?php else: ?>

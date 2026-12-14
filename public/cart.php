@@ -1,6 +1,8 @@
 <?php
 
 require_once '/var/www/src/config/session.php';
+requireShoppingAccess();
+
 require_once '/var/www/src/config/database.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {

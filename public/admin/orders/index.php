@@ -7,6 +7,20 @@ requireAdmin();
 
 require_once '/var/www/src/config/database.php';
 
+$statuses = [
+    'Pending' => ['Chờ xác nhận', 'bg-warning text-dark'],
+    'Confirmed' => ['Đã xác nhận', 'bg-primary'],
+    'Shipping' => ['Đang giao', 'bg-info text-dark'],
+    'Completed' => ['Hoàn thành', 'bg-success'],
+    'Cancelled' => ['Đã hủy', 'bg-secondary'],
+];
+$statusFilter = (string) filter_input(INPUT_GET, 'status');
+if ($statusFilter !== 'processing' && !isset($statuses[$statusFilter])) {
+    $statusFilter = '';
+}
+$orderNumber = trim((string) filter_input(INPUT_GET, 'order_id'));
+$orderNumberInvalid = $orderNumber !== '' && !preg_match('/^#?([1-9][0-9]*)$/D', $orderNumber, $orderMatch);
+
 $sql = "
     SELECT
         o.OrderID,
@@ -15,16 +29,25 @@ $sql = "
         o.Status,
         c.CustomerName,
         c.Phone
-    FROM
-        orders AS o,
-        customers AS c
-    WHERE
-        o.CustomerID = c.CustomerID
-    ORDER BY
-        o.OrderID DESC
+    FROM orders AS o
+    JOIN customers AS c ON o.CustomerID = c.CustomerID
+    WHERE 1 = 1
 ";
-
-$result = $conn->query($sql);
+$params = [];
+if ($statusFilter === 'processing') {
+    $sql .= " AND o.Status NOT IN ('Completed', 'Cancelled')";
+} elseif ($statusFilter !== '') {
+    $sql .= ' AND o.Status = ?';
+    $params[] = $statusFilter;
+}
+if ($orderNumberInvalid) {
+    $sql .= ' AND 1 = 0';
+} elseif ($orderNumber !== '') {
+    $sql .= ' AND o.OrderID = ?';
+    $params[] = (int) $orderMatch[1];
+}
+$sql .= ' ORDER BY o.OrderID DESC';
+$result = $conn->execute_query($sql, $params);
 
 require_once '/var/www/src/includes/admin/header.php';
 require_once '/var/www/src/includes/admin/navbar.php';
@@ -35,9 +58,36 @@ require_once '/var/www/src/includes/admin/navbar.php';
 
     <div class="d-flex justify-content-between align-items-center mb-3">
 
-        <h2>Quản lý đơn hàng</h2>
+        <h2 class="mb-0">Quản lý đơn hàng</h2>
 
     </div>
+
+    <form method="get" action="/admin/orders/" class="row g-3 align-items-end mb-3">
+        <div class="col-sm-6 col-lg-3">
+            <label for="order-id" class="form-label">Mã đơn</label>
+            <input type="search" name="order_id" id="order-id" class="form-control"
+                   value="<?= htmlspecialchars($orderNumber) ?>" placeholder="Ví dụ: 123">
+        </div>
+        <div class="col-sm-6 col-lg-4">
+            <label for="order-status" class="form-label">Trạng thái</label>
+            <select name="status" id="order-status" class="form-select">
+                <option value="">Tất cả trạng thái</option>
+                <option value="processing" <?= $statusFilter === 'processing' ? 'selected' : '' ?>>Cần xử lý</option>
+                <?php foreach ($statuses as $value => [$label]): ?>
+                    <option value="<?= $value ?>" <?= $statusFilter === $value ? 'selected' : '' ?>><?= $label ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div class="col-sm-auto d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-primary">Lọc đơn hàng</button>
+            <?php if ($statusFilter !== '' || $orderNumber !== ''): ?>
+                <a href="/admin/orders/" class="btn btn-outline-secondary">Xóa bộ lọc</a>
+            <?php endif; ?>
+        </div>
+    </form>
+    <?php if ($orderNumberInvalid): ?>
+        <p class="alert alert-warning" role="status">Vui lòng nhập mã đơn hợp lệ, ví dụ 123.</p>
+    <?php endif; ?>
 
     <div class="table-responsive">
 
@@ -57,6 +107,13 @@ require_once '/var/www/src/includes/admin/navbar.php';
 
             <tbody>
 
+            <?php if ($result->num_rows === 0): ?>
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">
+                        <?= $statusFilter !== '' || $orderNumber !== '' ? 'Không tìm thấy đơn hàng phù hợp.' : 'Chưa có đơn hàng.' ?>
+                    </td>
+                </tr>
+            <?php endif; ?>
             <?php while ($order = $result->fetch_assoc()): ?>
 
                 <tr>
@@ -66,7 +123,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
                     </td>
 
                     <td>
-                        <?= htmlspecialchars($order['OrderDate']) ?>
+                        <?= htmlspecialchars(date('d/m/Y H:i', strtotime($order['OrderDate']))) ?>
                     </td>
 
                     <td>
@@ -92,19 +149,12 @@ require_once '/var/www/src/includes/admin/navbar.php';
 
                         $status = $order['Status'];
 
-                        $badgeClass = match ($status) {
-                            'Pending' => 'bg-warning text-dark',
-                            'Confirmed' => 'bg-primary',
-                            'Shipping' => 'bg-info text-dark',
-                            'Completed' => 'bg-success',
-                            'Cancelled' => 'bg-secondary',
-                            default => 'bg-secondary'
-                        };
+                        [$statusLabel, $badgeClass] = $statuses[$status] ?? [$status, 'bg-secondary'];
 
                         ?>
 
                         <span class="badge <?= $badgeClass ?>">
-                            <?= htmlspecialchars($status) ?>
+                            <?= htmlspecialchars($statusLabel) ?>
                         </span>
 
                     </td>

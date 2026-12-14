@@ -6,6 +6,8 @@ requireAdmin();
 require_once '/var/www/src/config/database.php';
 
 $pageTitle = 'Quản lý tài khoản';
+$keyword = trim((string) filter_input(INPUT_GET, 'keyword'));
+$accountsUrl = '/admin/accounts/' . ($keyword !== '' ? '?' . http_build_query(['keyword' => $keyword]) : '');
 $_SESSION['employee_role_token'] ??= bin2hex(random_bytes(32));
 $roleToken = $_SESSION['employee_role_token'];
 
@@ -52,7 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $_SESSION['employee_role_notice'] = $stmt->affected_rows > 0 ? $action : 'unchanged';
     $stmt->close();
 
-    header('Location: /admin/accounts/', true, 303);
+    header('Location: ' . $accountsUrl, true, 303);
     exit;
 }
 
@@ -64,13 +66,18 @@ $messages = [
     'unchanged' => 'Quyền của tài khoản chưa thay đổi. Vui lòng kiểm tra lại trạng thái.',
 ];
 
-$accounts = $conn->query("
+$sql = "
     SELECT c.CustomerID, c.CustomerName, c.Email, e.EmployeeID, e.IsActive
     FROM customers AS c
     LEFT JOIN employees AS e ON e.CustomerID = c.CustomerID
     WHERE c.Email IS NOT NULL AND c.PasswordHash IS NOT NULL
-    ORDER BY c.CustomerID ASC
-");
+";
+$params = [];
+if ($keyword !== '') {
+    $sql .= ' AND (LOCATE(?, c.CustomerName) > 0 OR LOCATE(?, c.Email) > 0)';
+    $params = [$keyword, $keyword];
+}
+$accounts = $conn->execute_query($sql . ' ORDER BY c.CustomerID ASC', $params);
 
 require_once '/var/www/src/includes/admin/header.php';
 require_once '/var/www/src/includes/admin/navbar.php';
@@ -84,6 +91,20 @@ require_once '/var/www/src/includes/admin/navbar.php';
             <?= $messages[$notice] ?>
         </div>
     <?php endif; ?>
+
+    <form method="get" action="/admin/accounts/" class="row g-3 align-items-end mb-3">
+        <div class="col-sm-7 col-lg-4">
+            <label for="account-keyword" class="form-label">Tìm tài khoản</label>
+            <input type="search" name="keyword" id="account-keyword" class="form-control"
+                   value="<?= htmlspecialchars($keyword) ?>" placeholder="Họ tên hoặc email">
+        </div>
+        <div class="col-sm-auto d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-primary">Tìm kiếm</button>
+            <?php if ($keyword !== ''): ?>
+                <a href="/admin/accounts/" class="btn btn-outline-secondary">Xóa bộ lọc</a>
+            <?php endif; ?>
+        </div>
+    </form>
 
     <div class="table-responsive">
         <table class="table table-bordered table-striped align-middle">
@@ -100,7 +121,9 @@ require_once '/var/www/src/includes/admin/navbar.php';
             <tbody>
                 <?php if ($accounts->num_rows === 0): ?>
                     <tr>
-                        <td colspan="6" class="text-center text-muted py-4">Chưa có tài khoản đăng ký.</td>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            <?= $keyword !== '' ? 'Không tìm thấy tài khoản phù hợp.' : 'Chưa có tài khoản đăng ký.' ?>
+                        </td>
                     </tr>
                 <?php endif; ?>
                 <?php while ($account = $accounts->fetch_assoc()): ?>
@@ -122,7 +145,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
                                        href="/profile.php?customer=<?= $customerID ?>">Hồ sơ</a>
                                 <?php endif; ?>
                             <?php if (!$isAdminAccount): ?>
-                                    <form method="post" action="/admin/accounts/" class="d-inline">
+                                <form method="post" action="<?= htmlspecialchars($accountsUrl) ?>" class="d-inline">
                                     <input type="hidden" name="role_token" value="<?= $roleToken ?>">
                                     <input type="hidden" name="customer_id" value="<?= $customerID ?>">
                                     <button type="submit" name="action" value="<?= $isEmployee ? 'revoke' : 'grant' ?>"

@@ -5,6 +5,11 @@ requireAdmin();
 
 require_once '/var/www/src/config/database.php';
 
+$keyword = trim((string) filter_input(INPUT_GET, 'keyword'));
+$categoryID = (int) filter_input(INPUT_GET, 'category', FILTER_VALIDATE_INT);
+$stockFilter = (string) filter_input(INPUT_GET, 'stock');
+$categories = $conn->query('SELECT CategoryID, CategoryName FROM categories ORDER BY CategoryName')->fetch_all(MYSQLI_ASSOC);
+
 $sql = "
     SELECT
         p.ProductID,
@@ -22,20 +27,70 @@ $sql = "
     LEFT JOIN categories AS c ON p.CategoryID = c.CategoryID
     LEFT JOIN suppliers AS s ON p.SupplierID = s.SupplierID
     LEFT JOIN product_images AS pi ON p.ProductID = pi.ProductID AND pi.IsPrimary = 1
-    ORDER BY p.ProductID
+    WHERE 1 = 1
 ";
-
-$result = $conn->query($sql);
+$params = [];
+if ($keyword !== '') {
+    $sql .= ' AND (LOCATE(?, p.ProductName) > 0 OR LOCATE(?, p.ProductCode) > 0)';
+    $params[] = $keyword;
+    $params[] = $keyword;
+}
+if ($categoryID > 0) {
+    $sql .= ' AND p.CategoryID = ?';
+    $params[] = $categoryID;
+}
+$sql .= match ($stockFilter) {
+    'in' => ' AND p.StockQuantity > 0',
+    'out' => ' AND p.StockQuantity = 0',
+    default => '',
+};
+$sql .= ' ORDER BY p.ProductID';
+$result = $conn->execute_query($sql, $params);
+$hasFilters = $keyword !== '' || $categoryID > 0 || in_array($stockFilter, ['in', 'out'], true);
 
 require_once '/var/www/src/includes/admin/header.php';
 require_once '/var/www/src/includes/admin/navbar.php';
 ?>
 
 <div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2>Quản lý sản phẩm</h2>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h2 class="mb-0">Quản lý sản phẩm</h2>
         <a href="/admin/products/create.php" class="btn btn-primary"><i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Thêm sản phẩm</a>
     </div>
+
+    <form method="get" action="/admin/products/" class="row g-3 align-items-end mb-3">
+        <div class="col-sm-6 col-xl-3">
+            <label for="product-keyword" class="form-label">Tìm sản phẩm</label>
+            <input type="search" name="keyword" id="product-keyword" class="form-control"
+                   value="<?= htmlspecialchars($keyword) ?>" placeholder="Tên hoặc mã sản phẩm">
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <label for="product-category" class="form-label">Danh mục</label>
+            <select name="category" id="product-category" class="form-select">
+                <option value="">Tất cả danh mục</option>
+                <?php foreach ($categories as $category): ?>
+                    <?php $optionID = (int) $category['CategoryID']; ?>
+                    <option value="<?= $optionID ?>" <?= $categoryID === $optionID ? 'selected' : '' ?>>
+                        <?= htmlspecialchars($category['CategoryName']) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <label for="product-stock" class="form-label">Tồn kho</label>
+            <select name="stock" id="product-stock" class="form-select">
+                <option value="">Tất cả</option>
+                <option value="in" <?= $stockFilter === 'in' ? 'selected' : '' ?>>Còn hàng</option>
+                <option value="out" <?= $stockFilter === 'out' ? 'selected' : '' ?>>Hết hàng</option>
+            </select>
+        </div>
+        <div class="col-sm-auto d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-primary">Lọc sản phẩm</button>
+            <?php if ($hasFilters): ?>
+                <a href="/admin/products/" class="btn btn-outline-secondary">Xóa bộ lọc</a>
+            <?php endif; ?>
+        </div>
+    </form>
 
     <div class="table-responsive">
         <table class="table table-bordered table-striped align-middle">
@@ -54,6 +109,13 @@ require_once '/var/www/src/includes/admin/navbar.php';
                 </tr>
             </thead>
             <tbody>
+            <?php if ($result->num_rows === 0): ?>
+                <tr>
+                    <td colspan="10" class="text-center text-muted py-4">
+                        <?= $hasFilters ? 'Không tìm thấy sản phẩm phù hợp.' : 'Chưa có sản phẩm.' ?>
+                    </td>
+                </tr>
+            <?php endif; ?>
             <?php while ($product = $result->fetch_assoc()): ?>
                 <?php
                 $imageFile = $product['ImageFile'] ?? '';

@@ -48,6 +48,7 @@ if (!$product) {
 $cartMessage = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_to_cart'])) {
+    requireShoppingAccess();
 
     $quantity = isset($_POST['quantity']) ? (int) $_POST['quantity'] : 1;
     if ($quantity < 1) {
@@ -203,7 +204,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
 
 <?php endif; ?>
 
-<?php if ((int) $product['StockQuantity'] > 0): ?>
+<?php if (!isAdmin() && (int) $product['StockQuantity'] > 0): ?>
 
     <form method="post" class="mb-4">
 
@@ -248,7 +249,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
 
     </form>
 
-<?php else: ?>
+<?php elseif ((int) $product['StockQuantity'] <= 0): ?>
 
     <div class="alert alert-warning">
         Sản phẩm hiện đã hết hàng.
@@ -269,4 +270,3 @@ require_once '/var/www/src/includes/frontend/navbar.php';
 
 <?php
 require_once '/var/www/src/includes/frontend/footer.php';
-?> 

@@ -8,7 +8,8 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <link href="/assets/css/typography.css" rel="stylesheet">
     <style>
         :root {
             --admin-blue: #4a90c2;
@@ -26,7 +27,6 @@
             flex-direction: column;
             color: var(--admin-ink);
             background: var(--admin-background);
-            font-family: "Segoe UI", Arial, sans-serif;
         }
 
         .admin-heading {
@@ -66,8 +66,6 @@
             gap: 12px;
             margin: 0;
             font-size: clamp(1.35rem, 2.4vw, 1.8rem);
-            font-weight: 650;
-            letter-spacing: -.02em;
         }
 
         .admin-brand-mark {
@@ -81,7 +79,7 @@
             border-radius: 10px;
             box-shadow: 0 3px 10px rgba(27, 55, 75, .12);
             font-size: 1.25rem;
-            font-weight: 800;
+            font-weight: 700;
         }
 
         .admin-heading p {
@@ -104,8 +102,6 @@
         .admin-navbar .nav-link {
             padding: 19px 13px;
             color: #4b584e;
-            font-size: .94rem;
-            font-weight: 550;
             border-bottom: 2px solid transparent;
             transition: color .15s ease, background-color .15s ease;
         }
@@ -144,8 +140,6 @@
         body > main.container h1,
         body > main.container h2 {
             color: var(--admin-ink);
-            font-weight: 650;
-            letter-spacing: -.02em;
         }
 
         .admin-navbar + .container,
@@ -154,6 +148,7 @@
         }
 
         .table-responsive {
+            position: relative;
             border: 1px solid var(--admin-border);
             border-radius: 7px;
         }
@@ -173,8 +168,6 @@
             color: #fff;
             background: var(--admin-blue-dark);
             border-color: rgba(255, 255, 255, .14);
-            font-size: .88rem;
-            font-weight: 600;
             white-space: nowrap;
         }
 
@@ -185,7 +178,6 @@
 
         .btn {
             --bs-btn-border-radius: 5px;
-            font-weight: 550;
         }
 
         .btn-primary {
@@ -320,8 +312,6 @@
         body {
             color: var(--admin-ink);
             background: #f1f5f9;
-            font-family: "Manrope", "Segoe UI", Arial, sans-serif;
-            font-size: .92rem;
         }
         .admin-heading {
             padding: 22px 0 20px;
@@ -330,7 +320,7 @@
             border-bottom: 0;
         }
         .admin-heading::after { border-color: rgba(147,197,253,.18); box-shadow: 0 0 0 32px rgba(147,197,253,.05), 0 0 0 66px rgba(147,197,253,.03); }
-        .admin-heading h1 { font-size: 1.35rem; font-weight: 800; letter-spacing: -.04em; }
+        .admin-heading h1 { font-size: 1.35rem; font-weight: 700; }
         .admin-brand-mark {
             width: 38px; height: 38px; border-radius: 11px;
             background: linear-gradient(135deg, #2563eb, #06b6d4);
@@ -346,8 +336,12 @@
         }
         .admin-navbar .navbar-nav { gap: 2px; }
         .admin-navbar .nav-link {
-            padding: 15px 13px; color: #475569; font-size: .82rem; font-weight: 700;
+            padding: 15px 10px; color: #475569;
             border-bottom: 2px solid transparent;
+        }
+        @media (min-width: 1400px) {
+            .admin-navbar .nav-link { white-space: nowrap; }
+            .admin-navbar .navbar-collapse > .d-flex { flex-shrink: 0; }
         }
         .admin-navbar .nav-link:hover, .admin-navbar .nav-link.active {
             color: var(--admin-blue); background: var(--admin-blue-soft); border-bottom-color: var(--admin-blue);
@@ -358,9 +352,7 @@
             border-radius: 18px; box-shadow: 0 12px 32px rgba(15,23,42,.055);
         }
         body > main.container { padding-top: 32px !important; padding-bottom: 32px !important; }
-        h1, h2, h3, h4, h5, h6 { letter-spacing: -.035em; }
         .btn, .form-control, .form-select { border-radius: 10px; }
-        .btn { font-weight: 700; }
         .btn-primary, .btn-success { --bs-btn-bg: var(--admin-blue); --bs-btn-border-color: var(--admin-blue); --bs-btn-hover-bg: var(--admin-blue-dark); --bs-btn-hover-border-color: var(--admin-blue-dark); }
         .btn-outline-primary { --bs-btn-color: var(--admin-blue); --bs-btn-border-color: #bfdbfe; --bs-btn-hover-bg: var(--admin-blue); --bs-btn-hover-border-color: var(--admin-blue); }
         .btn-warning { --bs-btn-bg: #fbbf24; --bs-btn-border-color: #fbbf24; --bs-btn-hover-bg: #f59e0b; --bs-btn-hover-border-color: #f59e0b; border: 0; }
@@ -370,8 +362,7 @@
         .table-responsive { border-radius: 14px; }
         .table { --bs-table-striped-bg: #f8fafc; --bs-table-hover-bg: #eff6ff; }
         .table > :not(caption) > * > * { padding: 13px 14px; }
-        .table thead.table-dark th { background: #172554; border-color: rgba(255,255,255,.12); font-size: .78rem; letter-spacing: .02em; text-transform: uppercase; }
-        .table tbody td { font-size: .86rem; }
+        .table thead.table-dark th { background: #172554; border-color: rgba(255,255,255,.12); }
         .badge { padding: .48em .7em; border-radius: 7px; font-weight: 700; }
         .library-image-card { padding: 6px; border: 1px solid var(--admin-border); border-radius: 12px; cursor: pointer; transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease; }
         .library-image-card:hover { border-color: #93c5fd; box-shadow: 0 6px 18px rgba(37,99,235,.12); transform: translateY(-2px); }
