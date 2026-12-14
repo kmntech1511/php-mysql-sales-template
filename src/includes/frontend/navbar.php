@@ -2,9 +2,6 @@
 $cartCount = array_sum($_SESSION['cart'] ?? []);
 $isLoggedIn = isset($_SESSION['customer_id']);
 
-$customerName =
-    $_SESSION['customer_name'] ?? '';
-
 $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 ?>
 
@@ -69,17 +66,7 @@ $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
         </a>
     <?php endif; ?>
 
-    <span class="align-self-center text-secondary small">
-        <?= htmlspecialchars($customerName) ?>
-    </span>
-
-    <a
-        class="btn btn-outline-secondary btn-sm"
-        href="/logout.php"
-    >
-        <i class="fa-solid fa-arrow-right-from-bracket me-1" aria-hidden="true"></i>
-        Đăng xuất
-    </a>
+    <?php require '/var/www/src/includes/account-menu.php'; ?>
 
 <?php else: ?>
     <div class="dropdown">

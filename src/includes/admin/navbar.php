@@ -2,7 +2,7 @@
 $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 ?>
 
-<nav class="navbar navbar-expand-md navbar-light admin-navbar">
+<nav class="navbar navbar-expand-xl navbar-light admin-navbar">
     <div class="container">
         <button
             class="navbar-toggler"
@@ -35,8 +35,14 @@ $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
                 <li class="nav-item">
                     <a class="nav-link <?= str_starts_with($currentPath, '/admin/shippers') ? 'active' : '' ?>" href="/admin/shippers/" <?= str_starts_with($currentPath, '/admin/shippers') ? 'aria-current="page"' : '' ?>><i class="fa-solid fa-truck-fast me-1" aria-hidden="true"></i>Người giao hàng</a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link <?= str_starts_with($currentPath, '/admin/accounts/') ? 'active' : '' ?>" href="/admin/accounts/" <?= str_starts_with($currentPath, '/admin/accounts/') ? 'aria-current="page"' : '' ?>><i class="fa-solid fa-users me-1" aria-hidden="true"></i>Tài khoản</a>
+                </li>
             </ul>
-            <a class="btn btn-outline-primary btn-sm" href="/"><i class="fa-solid fa-arrow-up-right-from-square me-1" aria-hidden="true"></i>Xem cửa hàng</a>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <a class="btn btn-outline-primary btn-sm" href="/"><i class="fa-solid fa-arrow-up-right-from-square me-1" aria-hidden="true"></i>Xem cửa hàng</a>
+                <?php require '/var/www/src/includes/account-menu.php'; ?>
+            </div>
         </div>
     </div>
 </nav>

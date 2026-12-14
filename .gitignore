@@ -6,3 +6,5 @@
 # Runtime product uploads
 public/uploads/products/*
 !public/uploads/products/.gitkeep
+# Runtime profile photos
+/src/uploads/avatars/

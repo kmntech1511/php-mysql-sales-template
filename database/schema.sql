@@ -33,11 +33,16 @@ CREATE TABLE customers (
 
 CREATE TABLE employees (
     EmployeeID INT AUTO_INCREMENT PRIMARY KEY,
+    CustomerID INT NULL,
     LastName VARCHAR(50) NOT NULL,
     FirstName VARCHAR(50) NOT NULL,
     BirthDate DATE,
     Photo VARCHAR(255),
-    Notes TEXT
+    Notes TEXT,
+    IsActive BOOLEAN NOT NULL DEFAULT TRUE,
+    CONSTRAINT uq_employees_customer UNIQUE (CustomerID),
+    CONSTRAINT fk_employees_customer FOREIGN KEY (CustomerID)
+        REFERENCES customers(CustomerID) ON DELETE SET NULL
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 CREATE TABLE shippers (
