@@ -6,7 +6,7 @@ require_once '/var/www/src/config/database.php';
 $pageTitle = 'Đăng nhập';
 
 if (isset($_SESSION['customer_id'])) {
-    header('Location: /');
+    header('Location: ' . (isAdmin() ? '/admin/' : '/'));
     exit;
 }
 
@@ -80,7 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['customer_name'] =
                 $customer['CustomerName'];
 
-            header('Location: /');
+            header('Location: ' . (isAdmin() ? '/admin/' : '/'));
             exit;
 
         } else {

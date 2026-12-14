@@ -51,7 +51,7 @@ $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 
             </ul>
 
-            <div class="d-flex gap-2">
+            <div class="d-flex flex-wrap gap-2">
 
                 <a
                     class="btn btn-outline-store btn-sm"
@@ -61,6 +61,13 @@ $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
                     Giỏ hàng <span class="badge text-bg-primary rounded-pill"><?= (int) $cartCount ?></span>
                 </a>
 <?php if ($isLoggedIn): ?>
+
+    <?php if (isAdmin()): ?>
+        <a class="btn btn-outline-store btn-sm" href="/admin/">
+            <i class="fa-solid fa-gauge-high me-1" aria-hidden="true"></i>
+            Về trang quản trị
+        </a>
+    <?php endif; ?>
 
     <span class="align-self-center text-secondary small">
         <?= htmlspecialchars($customerName) ?>

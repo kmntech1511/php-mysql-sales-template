@@ -1,5 +1,8 @@
 <?php
 $pageTitle = 'Quản lý nhà cung cấp';
+require_once '/var/www/src/config/session.php';
+requireAdmin();
+
 require_once '/var/www/src/config/database.php';
 
 $sql = "

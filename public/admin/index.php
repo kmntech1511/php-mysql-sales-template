@@ -1,6 +1,9 @@
 <?php
 $pageTitle = 'CellPT | Tổng quan kinh doanh';
 
+require_once '/var/www/src/config/session.php';
+requireAdmin();
+
 require_once '/var/www/src/config/database.php';
 
 $todayResult = $conn->query('SELECT CURRENT_DATE() AS Today');

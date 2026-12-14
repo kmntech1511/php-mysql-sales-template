@@ -2,6 +2,9 @@
 
 $pageTitle = 'Sửa danh mục';
 
+require_once '/var/www/src/config/session.php';
+requireAdmin();
+
 require_once '/var/www/src/config/database.php';
 
 $error = '';

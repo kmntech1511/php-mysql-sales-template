@@ -2,6 +2,9 @@
 
 $pageTitle = 'Chi tiết đơn hàng';
 
+require_once '/var/www/src/config/session.php';
+requireAdmin();
+
 require_once '/var/www/src/config/database.php';
 
 $orderID = isset($_GET['id'])
