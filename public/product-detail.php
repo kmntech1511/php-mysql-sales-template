@@ -46,6 +46,7 @@ if (!$product) {
 }
 
 $cartMessage = '';
+$cartMessageType = 'success';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_to_cart'])) {
     requireShoppingAccess($conn);
@@ -59,6 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_to_cart'])) {
 
     if ($stockQuantity <= 0) {
         $cartMessage = 'Sản phẩm hiện đã hết hàng.';
+        $cartMessageType = 'warning';
     } else {
         $currentQuantity = $_SESSION['cart'][$productID] ?? 0;
         $newQuantity = $currentQuantity + $quantity;
@@ -83,6 +85,7 @@ $sqlImages = "
         ProductID = ?
     ORDER BY
         IsPrimary DESC,
+        SortOrder ASC,
         ProductImageID ASC
 ";
 $stmtImages = $conn->prepare($sqlImages);
@@ -104,169 +107,80 @@ require_once '/var/www/src/includes/frontend/header.php';
 require_once '/var/www/src/includes/frontend/navbar.php';
 ?>
 
-<main class="container py-5">
-
-    <div class="mb-4">
-        <a href="/products.php" class="text-decoration-none">
-            <i class="fa-solid fa-arrow-left me-2" aria-hidden="true"></i>Quay lại danh sách sản phẩm
-        </a>
-    </div>
-
-    <div class="row g-5">
-
-        <div class="col-lg-6">
-
-            <?php if (!empty($images)): ?>
-
-                <div
-                    class="bg-light d-flex align-items-center justify-content-center p-3 mb-3"
-                    style="height: 420px;"
-                >
-                    <img
-                        src="/uploads/products/<?= htmlspecialchars($images[0]['ImageFile']) ?>"
-                        alt="<?= htmlspecialchars($product['ProductName']) ?>"
-                        style="width: 100%; height: 100%; object-fit: contain;"
-                    >
-                </div>
-
-                <?php if (count($images) > 1): ?>
-
-                    <div class="row g-2">
-                        <?php foreach ($images as $image): ?>
-                            <div class="col-4">
-                                <div
-                                    class="border rounded bg-light d-flex align-items-center justify-content-center p-2"
-                                    style="height: 120px;"
-                                >
-                                    <img
-                                        src="/uploads/products/<?= htmlspecialchars($image['ImageFile']) ?>"
-                                        alt="<?= htmlspecialchars($product['ProductName']) ?>"
-                                        style="width: 100%; height: 100%; object-fit: contain;"
-                                    >
-                                </div>
-                            </div>
-                        <?php endforeach; ?>
-                    </div>
-
+<main class="container commerce-page">
+    <nav class="commerce-breadcrumb" aria-label="Đường dẫn">
+        <a href="/">Trang chủ</a><span aria-hidden="true">/</span>
+        <a href="/products.php">Sản phẩm</a><span aria-hidden="true">/</span>
+        <span aria-current="page"><?= htmlspecialchars($product['CategoryName']) ?></span>
+    </nav>
+    <div class="commerce-detail-grid">
+        <section class="commerce-gallery" aria-label="Hình ảnh sản phẩm">
+            <div class="commerce-main-image">
+                <?php if ($images): ?>
+                    <img id="product-main-image" src="/uploads/products/<?= htmlspecialchars($images[0]['ImageFile']) ?>"
+                         alt="<?= htmlspecialchars($product['ProductName']) ?>" width="640" height="560" fetchpriority="high">
+                <?php else: ?>
+                    <span class="commerce-placeholder"><i class="fa-regular fa-image" aria-hidden="true"></i>Chưa có hình ảnh</span>
                 <?php endif; ?>
-
-            <?php else: ?>
-
-                <div
-                    class="bg-light d-flex align-items-center justify-content-center text-muted"
-                    style="height: 420px;"
-                >
-                    Chưa có hình ảnh
+            </div>
+            <?php if (count($images) > 1): ?>
+                <div class="commerce-thumbnails" aria-label="Chọn ảnh sản phẩm">
+                    <?php foreach ($images as $index => $image): ?>
+                        <button type="button" class="commerce-thumbnail" data-product-image
+                                aria-label="Xem ảnh <?= $index + 1 ?>" aria-pressed="<?= $index === 0 ? 'true' : 'false' ?>">
+                            <img src="/uploads/products/<?= htmlspecialchars($image['ImageFile']) ?>" alt="" width="80" height="80" loading="lazy">
+                        </button>
+                    <?php endforeach; ?>
                 </div>
-
             <?php endif; ?>
+        </section>
 
-        </div>
-
-        <div class="col-lg-6">
-
-            <p class="text-muted mb-2">
-                <?= htmlspecialchars($product['CategoryName']) ?>
-            </p>
-
-            <h1 class="mb-3">
-                <?= htmlspecialchars($product['ProductName']) ?>
-            </h1>
-
-            <p class="text-muted">
-                Mã sản phẩm: <?= htmlspecialchars($product['ProductCode']) ?>
-            </p>
-
-            <p class="fs-3 fw-bold">
-                <?= number_format((float) $product['Price'], 0, ',', '.') ?> đ
-            </p>
-
-            <hr>
-
-            <dl class="row">
-                <dt class="col-sm-4">Danh mục</dt>
-                <dd class="col-sm-8"><?= htmlspecialchars($product['CategoryName']) ?></dd>
-
-                <dt class="col-sm-4">Nhà cung cấp</dt>
-                <dd class="col-sm-8"><?= htmlspecialchars($product['SupplierName']) ?></dd>
-
-                <dt class="col-sm-4">Đơn vị tính</dt>
-                <dd class="col-sm-8"><?= htmlspecialchars($product['Unit'] ?? '') ?></dd>
-
-                <dt class="col-sm-4">Tồn kho</dt>
-                <dd class="col-sm-8"><?= (int) $product['StockQuantity'] ?></dd>
+        <section class="commerce-detail-info">
+            <p class="commerce-eyebrow"><?= htmlspecialchars($product['CategoryName']) ?></p>
+            <h1><?= htmlspecialchars($product['ProductName']) ?></h1>
+            <p class="commerce-muted">Mã sản phẩm <?= htmlspecialchars($product['ProductCode']) ?></p>
+            <div class="commerce-buy-panel">
+                <p class="commerce-price"><?= number_format((float) $product['Price'], 0, ',', '.') ?> đ</p>
+                <span class="commerce-status <?= (int) $product['StockQuantity'] > 0 ? '' : 'commerce-status-warning' ?>">
+                    <i class="fa-solid <?= (int) $product['StockQuantity'] > 0 ? 'fa-check' : 'fa-clock' ?>" aria-hidden="true"></i>
+                    <?= (int) $product['StockQuantity'] > 0 ? 'Còn hàng' : 'Tạm hết hàng' ?>
+                </span>
+                <?php if ($cartMessage !== ''): ?>
+                    <div class="commerce-notice commerce-notice-<?= $cartMessageType ?>" role="status">
+                        <span><?= htmlspecialchars($cartMessage) ?></span>
+                        <?php if ($cartMessageType === 'success'): ?><a href="/cart.php">Xem giỏ hàng →</a><?php endif; ?>
+                    </div>
+                <?php endif; ?>
+                <?php if (!$hasBackOfficeAccess && (int) $product['StockQuantity'] > 0): ?>
+                    <form method="post" class="commerce-buy-form">
+                        <div>
+                            <label for="quantity" class="form-label">Số lượng</label>
+                            <div class="commerce-quantity" data-quantity>
+                                <button type="button" data-step="-1" aria-label="Giảm số lượng">−</button>
+                                <input type="number" name="quantity" id="quantity" value="1" min="1"
+                                       max="<?= (int) $product['StockQuantity'] ?>" required aria-label="Số lượng sản phẩm">
+                                <button type="button" data-step="1" aria-label="Tăng số lượng">+</button>
+                            </div>
+                        </div>
+                        <button type="submit" name="add_to_cart" class="btn btn-primary commerce-primary-action">
+                            <i class="fa-solid fa-cart-plus me-2" aria-hidden="true"></i>Thêm vào giỏ hàng
+                        </button>
+                    </form>
+                <?php endif; ?>
+            </div>
+            <dl class="commerce-facts">
+                <div><dt>Nhà cung cấp</dt><dd><?= htmlspecialchars($product['SupplierName']) ?></dd></div>
+                <div><dt>Đơn vị tính</dt><dd><?= htmlspecialchars($product['Unit'] ?? '') ?></dd></div>
+                <div><dt>Số lượng có sẵn</dt><dd><?= (int) $product['StockQuantity'] ?></dd></div>
             </dl>
-<?php if ($cartMessage !== ''): ?>
-
-    <div class="alert alert-info">
-        <?= htmlspecialchars($cartMessage) ?>
+        </section>
     </div>
-
-<?php endif; ?>
-
-<?php if (!$hasBackOfficeAccess && (int) $product['StockQuantity'] > 0): ?>
-
-    <form method="post" class="mb-4">
-
-        <div class="row g-3 align-items-end">
-
-            <div class="col-auto">
-
-                <label
-                    for="quantity"
-                    class="form-label"
-                >
-                    Số lượng
-                </label>
-
-                <input
-                    type="number"
-                    name="quantity"
-                    id="quantity"
-                    class="form-control"
-                    value="1"
-                    min="1"
-                    max="<?= (int) $product['StockQuantity'] ?>"
-                    style="width: 100px;"
-                >
-
-            </div>
-
-            <div class="col-auto">
-
-                <button
-                    type="submit"
-                    name="add_to_cart"
-                    class="btn btn-primary"
-                >
-                    <i class="fa-solid fa-cart-plus me-2" aria-hidden="true"></i>
-                    Thêm vào giỏ hàng
-                </button>
-
-            </div>
-
-        </div>
-
-    </form>
-
-<?php elseif ((int) $product['StockQuantity'] <= 0): ?>
-
-    <div class="alert alert-warning">
-        Sản phẩm hiện đã hết hàng.
-    </div>
-
-<?php endif; ?>            
-            <?php if (!empty($product['Description'])): ?>
-                <hr>
-                <h5>Mô tả sản phẩm</h5>
-                <p><?= nl2br(htmlspecialchars($product['Description'])) ?></p>
-            <?php endif; ?>
-
-        </div>
-
-    </div>
-
+    <?php if (!empty($product['Description'])): ?>
+        <section class="commerce-panel commerce-description">
+            <h2>Mô tả sản phẩm</h2>
+            <div><?= nl2br(htmlspecialchars($product['Description'])) ?></div>
+        </section>
+    <?php endif; ?>
 </main>
 
-<?php
-require_once '/var/www/src/includes/frontend/footer.php';
+<?php require_once '/var/www/src/includes/frontend/footer.php'; ?>
