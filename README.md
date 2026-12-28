@@ -17,11 +17,36 @@ CellPT là đồ án môn **Phát triển ứng dụng web với mã nguồn m�
 
 Giỏ hàng lưu trong PHP session. Khi đặt hàng, hệ thống dùng giao dịch MySQL và khóa bản ghi sản phẩm bằng `FOR UPDATE` để kiểm tra và trừ tồn kho. Luồng xử lý đơn thông thường là **Chờ xác nhận → Đã xác nhận → Đang giao → Hoàn tất**. Khi hủy đơn theo luồng cho phép, hệ thống hoàn lại tồn kho trong cùng giao dịch cập nhật đơn.
 
+## Giao diện và trải nghiệm sử dụng
+
+### Cửa hàng
+
+- Trang chi tiết có ảnh chính, các ảnh nhỏ bấm được để đổi ảnh, giá, trạng thái còn hàng và bộ tăng giảm số lượng.
+- Giỏ hàng có danh sách sản phẩm và khung tổng tiền riêng. JavaScript tính lại tổng tiền khi đổi số lượng. Khi bấm **Lưu giỏ hàng** hoặc **Tiến hành đặt hàng**, PHP lưu số lượng theo tồn kho hiện có.
+- Các trang giỏ hàng, nhận hàng và đặt thành công dùng chung thanh chỉ bước **Giỏ hàng → Thông tin nhận hàng → Hoàn tất**.
+- Trang đặt hàng có thông tin người nhận, ảnh sản phẩm và tổng tiền. Lỗi nhập liệu hiển thị bằng tiếng Việt dưới từng ô.
+- Trang đặt thành công hiển thị mã đơn, thông tin nhận hàng, danh sách sản phẩm và trạng thái tiếng Việt. Ngày giờ theo định dạng `dd/mm/yyyy HH:mm`.
+- Bố cục hai cột chuyển thành một cột trên màn hình nhỏ.
+
+### Khu vực quản trị
+
+- Menu dùng **Sidebar Navigation**, tức thanh điều hướng dọc bên trái trên máy tính. Trên màn hình nhỏ, menu mở và đóng bằng nút điều hướng.
+- Thanh trên cùng hiển thị mục đang mở, nút **Xem cửa hàng** và menu tài khoản.
+- Trang tổng quan hiển thị tổng giá trị đơn hàng, số đơn hợp lệ, giá trị đơn trung bình, số đơn cần xử lý, đơn gần đây và biểu đồ theo tháng. **Tổng giá trị đơn hàng** tính cả đơn đang chờ xử lý và loại trừ đơn đã hủy.
+- Các bảng dùng chung kiểu tiêu đề, nút thao tác và màu trạng thái. Bảng rộng có thể cuộn ngang trong khung trên điện thoại. Bảng sản phẩm gộp ảnh, tên và mã vào cùng một cột.
+- Danh mục, nhà cung cấp và đơn vị giao hàng có tìm kiếm trực tiếp trong danh sách đang hiển thị. Sản phẩm, đơn hàng và tài khoản có form tìm kiếm hoặc lọc gửi về PHP.
+- Các form thêm, sửa có nút quay lại, khu vực lưu và hủy thống nhất, cùng thông báo lỗi nhập liệu dưới ô khi JavaScript hoạt động.
+- Thao tác xóa có hộp thoại xác nhận. Khi chọn hủy đơn, hộp thoại nhắc việc hoàn lại tồn kho trước khi gửi yêu cầu.
+- Menu **Tài khoản** hiển thị cho quản trị viên. PHP kiểm tra quyền khi truy cập trang và khi gửi yêu cầu cấp hoặc thu hồi quyền nhân viên.
+
+CSS cho chữ và luồng mua hàng nằm trong [typography.css](public/assets/css/typography.css). Khu vực quản trị dùng các thành phần chung tại [header.php](src/includes/admin/header.php), [navbar.php](src/includes/admin/navbar.php) và [footer.php](src/includes/admin/footer.php).
+
 ## Công nghệ
 
 - **Máy chủ:** PHP 8.3, Apache, MySQLi.
 - **Cơ sở dữ liệu:** MySQL 8.4.
 - **Giao diện:** HTML, CSS, Bootstrap 5.3.8, Font Awesome 6.7.2 và JavaScript.
+- **Biểu đồ:** Chart.js 4.4.8 trên trang tổng quan quản trị.
 - **Môi trường chạy:** Docker và Docker Compose.
 
 ## Chạy dự án trên máy
