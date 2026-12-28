@@ -26,7 +26,7 @@
                 </ul>
             </div>
             <div class="col-12 col-sm-8 col-md-4">
-                <h2 class="h6 text-white fw-bold mb-3">Hỗ trợ khách hàng</h2>
+                <h2 class="h6 text-white fw-bold mb-3">Liên Hệ Với Chúng Tôi Qua</h2>
                 <ul class="list-unstyled d-grid gap-2 mb-0">
                     <li>
                         <a href="tel:+84947045501">

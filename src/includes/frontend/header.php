@@ -18,18 +18,17 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
-    <link href="/assets/css/typography.css" rel="stylesheet">
 
     <style>
         :root {
-            --store-blue: #4a90c2;
-            --store-blue-dark: #2e6f9b;
-            --store-blue-soft: #eaf4fb;
-            --store-ink: #243746;
-            --store-muted: #687b89;
-            --store-border: #e1eaf0;
-            --store-surface: #fff;
-            --store-background: #f5f9fc;
+            --store-blue: var(--cellpt-primary);
+            --store-blue-dark: var(--cellpt-primary-hover);
+            --store-blue-soft: var(--cellpt-primary-soft);
+            --store-ink: var(--cellpt-ink);
+            --store-muted: var(--cellpt-muted);
+            --store-border: var(--cellpt-border);
+            --store-surface: var(--cellpt-surface);
+            --store-background: var(--cellpt-background);
         }
 
         body {
@@ -821,13 +820,13 @@
         }
         /* Frontend visual system */
         :root {
-            --store-blue: #2563eb;
-            --store-blue-dark: #1d4ed8;
-            --store-blue-soft: #eff6ff;
-            --store-ink: #0f172a;
-            --store-muted: #64748b;
-            --store-border: #e2e8f0;
-            --store-background: #f8fafc;
+            --store-blue: var(--cellpt-primary);
+            --store-blue-dark: var(--cellpt-primary-hover);
+            --store-blue-soft: var(--cellpt-primary-soft);
+            --store-ink: var(--cellpt-ink);
+            --store-muted: var(--cellpt-muted);
+            --store-border: var(--cellpt-border);
+            --store-background: var(--cellpt-background);
         }
 
         html {
@@ -1111,6 +1110,7 @@
             }
         }
     </style>
+    <link href="/assets/css/typography.css" rel="stylesheet">
 
     <script
         src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js">
@@ -1121,6 +1121,87 @@
             const updateNavbar = () => navbar?.classList.toggle('scrolled', window.scrollY > 10);
             updateNavbar();
             window.addEventListener('scroll', updateNavbar, { passive: true });
+
+            const mainImage = document.getElementById('product-main-image');
+            document.querySelectorAll('[data-product-image]').forEach(button => {
+                button.addEventListener('click', () => {
+                    mainImage.src = button.querySelector('img').src;
+                    document.querySelectorAll('[data-product-image]').forEach(thumbnail => {
+                        thumbnail.setAttribute('aria-pressed', String(thumbnail === button));
+                    });
+                });
+            });
+
+            const cartForm = document.getElementById('commerce-cart');
+            function updateCartPreview() {
+                if (!cartForm) return;
+                let total = 0;
+                cartForm.querySelectorAll('[data-cart-item]').forEach(item => {
+                    const quantity = Number(item.querySelector('input[type="number"]').value);
+                    const subtotal = Number(item.dataset.price) * Math.max(0, quantity || 0);
+                    total += subtotal;
+                    item.querySelector('[data-subtotal]').textContent = subtotal.toLocaleString('vi-VN') + ' đ';
+                });
+                cartForm.querySelector('[data-cart-total]').textContent = total.toLocaleString('vi-VN') + ' đ';
+                document.getElementById('cart-change-note').textContent =
+                    'Số lượng sẽ được lưu khi bạn bấm Lưu giỏ hàng hoặc Tiến hành đặt hàng.';
+            }
+
+            document.querySelectorAll('[data-quantity]').forEach(control => {
+                const input = control.querySelector('input');
+                const decrease = control.querySelector('[data-step="-1"]');
+                const increase = control.querySelector('[data-step="1"]');
+                function syncButtons() {
+                    decrease.disabled = Number(input.value) <= Number(input.min);
+                    increase.disabled = Number(input.value) >= Number(input.max);
+                }
+                control.querySelectorAll('[data-step]').forEach(button => {
+                    button.addEventListener('click', () => {
+                        const nextValue = (Number(input.value) || 1) + Number(button.dataset.step);
+                        input.value = Math.max(Number(input.min), Math.min(Number(input.max), nextValue));
+                        input.dispatchEvent(new Event('input', { bubbles: true }));
+                    });
+                });
+                input.addEventListener('input', () => {
+                    syncButtons();
+                    updateCartPreview();
+                });
+                syncButtons();
+            });
+
+            const checkoutForm = document.getElementById('commerce-checkout');
+            if (checkoutForm) {
+                const messages = {
+                    customer_name: 'Vui lòng nhập họ và tên.',
+                    phone: 'Vui lòng nhập số điện thoại.',
+                    address: 'Vui lòng nhập địa chỉ nhận hàng.',
+                };
+                function validateField(input) {
+                    const message = input.value.trim() === '' ? messages[input.name] : '';
+                    const feedback = document.getElementById(input.name + '-error');
+                    input.setAttribute('aria-invalid', String(message !== ''));
+                    feedback.textContent = message;
+                    feedback.hidden = message === '';
+                    return message === '';
+                }
+                checkoutForm.addEventListener('submit', event => {
+                    let firstInvalid = null;
+                    checkoutForm.querySelectorAll('[required]').forEach(input => {
+                        if (!validateField(input) && firstInvalid === null) firstInvalid = input;
+                    });
+                    if (firstInvalid) {
+                        event.preventDefault();
+                        firstInvalid.focus();
+                    }
+                });
+                checkoutForm.querySelectorAll('[required]').forEach(input => {
+                    input.addEventListener('input', () => {
+                        if (input.getAttribute('aria-invalid') === 'true') validateField(input);
+                    });
+                });
+                checkoutForm.querySelector('[aria-invalid="true"]')?.focus();
+            }
+
         });
     </script>
 </head>
