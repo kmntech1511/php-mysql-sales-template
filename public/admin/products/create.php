@@ -163,7 +163,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmtImage->close();
 
         $conn->commit();
-        header('Location: /admin/products/');
+        $_SESSION['admin_notice'] = 'Đã thêm sản phẩm thành công.';
+                header('Location: /admin/products/');
         exit;
     } catch (Throwable $errorDuringSave) {
         if ($transactionStarted) {
@@ -187,129 +188,139 @@ require_once '/var/www/src/includes/admin/header.php';
 require_once '/var/www/src/includes/admin/navbar.php';
 ?>
 
-<div class="container mt-4">
-    <h2 class="mb-4">Thêm sản phẩm</h2>
+<div class="container admin-content admin-editor" id="admin-main" role="main" tabindex="-1">
+    <a href="/admin/products/" class="admin-back-link"><i class="fa-solid fa-arrow-left me-2" aria-hidden="true"></i>Quay lại danh sách</a>
+    <h1 class="mb-4">Thêm sản phẩm</h1>
 
     <?php if ($error !== ''): ?>
         <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
     <?php endif; ?>
 
-    <form method="post" enctype="multipart/form-data">
-        <div class="row">
-            <div class="col-md-4 mb-3">
-                <label for="productCode" class="form-label">Mã sản phẩm</label>
-                <input type="text" class="form-control" id="productCode" name="product_code"
-                       value="<?= htmlspecialchars($nextProductCode) ?>" readonly>
-                <div class="form-text">Mã được tự động tạo khi lưu sản phẩm.</div>
-            </div>
-            <div class="col-md-8 mb-3">
-                <label for="productName" class="form-label">Tên sản phẩm</label>
-                <input type="text" class="form-control" id="productName" name="product_name"
-                       value="<?= htmlspecialchars($_POST['product_name'] ?? '') ?>" required>
-            </div>
-        </div>
+    <form method="post" enctype="multipart/form-data" class="admin-form-panel">
+        <fieldset>
+            <legend>Thông tin sản phẩm</legend>
 
-        <div class="mb-3">
-            <label for="description" class="form-label">Mô tả</label>
-            <textarea class="form-control" id="description" name="description"
-                      rows="3"><?= htmlspecialchars($_POST['description'] ?? '') ?></textarea>
-        </div>
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label for="productCode" class="form-label">Mã sản phẩm</label>
+                    <input type="text" class="form-control" id="productCode" name="product_code"
+                           value="<?= htmlspecialchars($nextProductCode) ?>" readonly>
+                    <div class="form-text">Mã được tự động tạo khi lưu sản phẩm.</div>
+                </div>
+                <div class="col-md-8 mb-3">
+                    <label for="productName" class="form-label">Tên sản phẩm</label>
+                    <input type="text" class="form-control" id="productName" name="product_name"
+                           value="<?= htmlspecialchars($_POST['product_name'] ?? '') ?>" required>
+                </div>
+            </div>
 
-        <div class="row">
-            <div class="col-md-4 mb-3">
-                <label for="unit" class="form-label">Đơn vị tính</label>
-                <select class="form-select" id="unit" name="unit">
-                    <option value="">-- Chọn đơn vị --</option>
-                    <?php foreach ($unitOptions as $option): ?>
-                        <option value="<?= htmlspecialchars($option) ?>"
-                                <?= ($_POST['unit'] ?? '') === $option ? 'selected' : '' ?>>
-                            <?= htmlspecialchars($option) ?>
-                        </option>
+            <div class="mb-3">
+                <label for="description" class="form-label">Mô tả</label>
+                <textarea class="form-control" id="description" name="description"
+                          rows="3"><?= htmlspecialchars($_POST['description'] ?? '') ?></textarea>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label for="unit" class="form-label">Đơn vị tính</label>
+                    <select class="form-select" id="unit" name="unit">
+                        <option value="">-- Chọn đơn vị --</option>
+                        <?php foreach ($unitOptions as $option): ?>
+                            <option value="<?= htmlspecialchars($option) ?>"
+                                    <?= ($_POST['unit'] ?? '') === $option ? 'selected' : '' ?>>
+                                <?= htmlspecialchars($option) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="price" class="form-label">Giá</label>
+                    <input type="text" inputmode="decimal" class="form-control" id="price" name="price"
+                           value="<?= htmlspecialchars($priceInput) ?>" data-product-price required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="stockQuantity" class="form-label">Tồn kho</label>
+                    <input type="number" class="form-control" id="stockQuantity" name="stock_quantity" min="0"
+                           value="<?= htmlspecialchars($_POST['stock_quantity'] ?? '0') ?>" required>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="categoryID" class="form-label">Danh mục</label>
+                    <select class="form-select" id="categoryID" name="category_id" required>
+                        <option value="">-- Chọn danh mục --</option>
+                        <?php while ($category = $categories->fetch_assoc()): ?>
+                            <option value="<?= $category['CategoryID'] ?>"
+                                    <?= ($_POST['category_id'] ?? '') == $category['CategoryID'] ? 'selected' : '' ?>>
+                                <?= htmlspecialchars($category['CategoryName']) ?>
+                            </option>
+                        <?php endwhile; ?>
+                    </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="supplierID" class="form-label">Nhà cung cấp</label>
+                    <select class="form-select" id="supplierID" name="supplier_id" required>
+                        <option value="">-- Chọn nhà cung cấp --</option>
+                        <?php while ($supplier = $suppliers->fetch_assoc()): ?>
+                            <option value="<?= $supplier['SupplierID'] ?>"
+                                    <?= ($_POST['supplier_id'] ?? '') == $supplier['SupplierID'] ? 'selected' : '' ?>>
+                                <?= htmlspecialchars($supplier['SupplierName']) ?>
+                            </option>
+                        <?php endwhile; ?>
+                    </select>
+                </div>
+            </div>
+
+        </fieldset>
+        <fieldset>
+            <legend>Hình ảnh và hiển thị</legend>
+            <div class="mb-3">
+                <label for="productImages" class="form-label">Hình ảnh sản phẩm</label>
+                <input type="file" class="form-control" id="productImages" name="product_images[]"
+                       accept="image/jpeg,image/png,image/webp" multiple>
+                <div class="form-text">
+                    Có thể chọn ảnh mới hoặc ảnh đã lưu, tối đa 4 ảnh. Ảnh đầu tiên là ảnh chính.
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <label class="form-label mb-0">Hoặc chọn từ ảnh đã lưu</label>
+                    <input type="search" class="form-control form-control-sm w-auto"
+                           id="librarySearch" placeholder="Tìm ảnh...">
+                </div>
+
+                <div class="row g-2" id="imageLibrary">
+                    <?php foreach ($libraryImages as $image): ?>
+                        <div class="col-6 col-md-3 library-image-item"
+                             data-image-name="<?= htmlspecialchars(strtolower($image)) ?>">
+                            <label class="library-image-card d-block position-relative">
+                                <input type="checkbox" class="form-check-input position-absolute top-0 end-0 m-2"
+                                       name="existing_images[]" value="<?= htmlspecialchars($image) ?>">
+                                <img class="img-fluid rounded w-100"
+                                     style="height: 130px; object-fit: contain; background: #f8fafc;"
+                                     src="/uploads/products/<?= rawurlencode($image) ?>"
+                                     alt="<?= htmlspecialchars($image) ?>">
+                                <small class="d-block text-truncate mt-1"><?= htmlspecialchars($image) ?></small>
+                            </label>
+                        </div>
                     <?php endforeach; ?>
-                </select>
+                </div>
             </div>
-            <div class="col-md-4 mb-3">
-                <label for="price" class="form-label">Giá</label>
-                <input type="text" inputmode="decimal" class="form-control" id="price" name="price"
-                       value="<?= htmlspecialchars($priceInput) ?>" data-product-price required>
+
+            <div class="form-check mb-3">
+                <?php $isActiveChecked = isset($_POST['is_active']) || $_SERVER['REQUEST_METHOD'] !== 'POST'; ?>
+                <input type="checkbox" class="form-check-input" id="isActive" name="is_active"
+                       value="1" <?= $isActiveChecked ? 'checked' : '' ?>>
+                <label class="form-check-label" for="isActive">Đang kinh doanh</label>
             </div>
-            <div class="col-md-4 mb-3">
-                <label for="stockQuantity" class="form-label">Tồn kho</label>
-                <input type="number" class="form-control" id="stockQuantity" name="stock_quantity" min="0"
-                       value="<?= htmlspecialchars($_POST['stock_quantity'] ?? '0') ?>" required>
-            </div>
+
+        </fieldset>
+        <div class="admin-form-actions">
+            <button type="submit" class="btn btn-primary">Lưu</button>
+            <a href="/admin/products/" class="btn btn-outline-secondary">Hủy</a>
         </div>
-
-        <div class="row">
-            <div class="col-md-6 mb-3">
-                <label for="categoryID" class="form-label">Danh mục</label>
-                <select class="form-select" id="categoryID" name="category_id" required>
-                    <option value="">-- Chọn danh mục --</option>
-                    <?php while ($category = $categories->fetch_assoc()): ?>
-                        <option value="<?= $category['CategoryID'] ?>"
-                                <?= ($_POST['category_id'] ?? '') == $category['CategoryID'] ? 'selected' : '' ?>>
-                            <?= htmlspecialchars($category['CategoryName']) ?>
-                        </option>
-                    <?php endwhile; ?>
-                </select>
-            </div>
-            <div class="col-md-6 mb-3">
-                <label for="supplierID" class="form-label">Nhà cung cấp</label>
-                <select class="form-select" id="supplierID" name="supplier_id" required>
-                    <option value="">-- Chọn nhà cung cấp --</option>
-                    <?php while ($supplier = $suppliers->fetch_assoc()): ?>
-                        <option value="<?= $supplier['SupplierID'] ?>"
-                                <?= ($_POST['supplier_id'] ?? '') == $supplier['SupplierID'] ? 'selected' : '' ?>>
-                            <?= htmlspecialchars($supplier['SupplierName']) ?>
-                        </option>
-                    <?php endwhile; ?>
-                </select>
-            </div>
-        </div>
-
-        <div class="mb-3">
-            <label for="productImages" class="form-label">Hình ảnh sản phẩm</label>
-            <input type="file" class="form-control" id="productImages" name="product_images[]"
-                   accept="image/jpeg,image/png,image/webp" multiple>
-            <div class="form-text">
-                Có thể chọn ảnh mới hoặc ảnh đã lưu, tối đa 4 ảnh. Ảnh đầu tiên là ảnh chính.
-            </div>
-        </div>
-
-        <div class="mb-4">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-                <label class="form-label mb-0">Hoặc chọn từ ảnh đã lưu</label>
-                <input type="search" class="form-control form-control-sm w-auto"
-                       id="librarySearch" placeholder="Tìm ảnh...">
-            </div>
-
-            <div class="row g-2" id="imageLibrary">
-                <?php foreach ($libraryImages as $image): ?>
-                    <div class="col-6 col-md-3 library-image-item"
-                         data-image-name="<?= htmlspecialchars(strtolower($image)) ?>">
-                        <label class="library-image-card d-block position-relative">
-                            <input type="checkbox" class="form-check-input position-absolute top-0 end-0 m-2"
-                                   name="existing_images[]" value="<?= htmlspecialchars($image) ?>">
-                            <img class="img-fluid rounded w-100"
-                                 style="height: 130px; object-fit: contain; background: #f8fafc;"
-                                 src="/uploads/products/<?= rawurlencode($image) ?>"
-                                 alt="<?= htmlspecialchars($image) ?>">
-                            <small class="d-block text-truncate mt-1"><?= htmlspecialchars($image) ?></small>
-                        </label>
-                    </div>
-                <?php endforeach; ?>
-            </div>
-        </div>
-
-        <div class="form-check mb-3">
-            <?php $isActiveChecked = isset($_POST['is_active']) || $_SERVER['REQUEST_METHOD'] !== 'POST'; ?>
-            <input type="checkbox" class="form-check-input" id="isActive" name="is_active"
-                   value="1" <?= $isActiveChecked ? 'checked' : '' ?>>
-            <label class="form-check-label" for="isActive">Đang kinh doanh</label>
-        </div>
-
-        <button type="submit" class="btn btn-primary">Lưu</button>
-        <a href="/admin/products/" class="btn btn-secondary">Hủy</a>
     </form>
 </div>
 

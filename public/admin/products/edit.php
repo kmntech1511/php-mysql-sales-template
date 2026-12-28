@@ -390,6 +390,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             );
 
             if ($stmt->execute()) {
+                $_SESSION['admin_notice'] = 'Đã cập nhật sản phẩm thành công.';
                 header('Location: /admin/products/');
                 exit;
             }
@@ -419,8 +420,9 @@ require_once '/var/www/src/includes/admin/header.php';
 require_once '/var/www/src/includes/admin/navbar.php';
 ?>
 
-<div class="container mt-4">
-    <h2>Sửa sản phẩm</h2>
+<div class="container admin-content admin-editor" id="admin-main" role="main" tabindex="-1">
+    <a href="/admin/products/" class="admin-back-link"><i class="fa-solid fa-arrow-left me-2" aria-hidden="true"></i>Quay lại danh sách</a>
+    <h1>Sửa sản phẩm</h1>
 
     <!-- Feedback Hình ảnh -->
     <?php if (isset($_GET['primary_updated']) && $_GET['primary_updated'] === '1'): ?>
@@ -440,161 +442,167 @@ require_once '/var/www/src/includes/admin/navbar.php';
     <?php endif; ?>
 
     <!-- Thêm enctype="multipart/form-data" -->
-    <form method="post" class="mt-3" enctype="multipart/form-data">
-        <div class="row mb-3">
-            <div class="col-md-6">
-                <label class="form-label">Mã sản phẩm</label>
-                <input type="text" name="product_code" class="form-control" value="<?= htmlspecialchars($product['ProductCode']) ?>" readonly>
-                <div class="form-text">Mã sản phẩm được tạo tự động và không thay đổi khi chỉnh sửa.</div>
-            </div>
-            <div class="col-md-6">
-                <label class="form-label">Tên sản phẩm</label>
-                <input type="text" name="product_name" class="form-control" value="<?= htmlspecialchars($product['ProductName']) ?>" required>
-            </div>
-        </div>
+    <form method="post" class="mt-3 admin-form-panel" enctype="multipart/form-data">
+        <fieldset>
+            <legend>Thông tin sản phẩm</legend>
 
-        <div class="mb-3">
-            <label class="form-label">Mô tả</label>
-            <textarea name="description" class="form-control" rows="3"><?= htmlspecialchars($product['Description'] ?? '') ?></textarea>
-        </div>
-
-        <div class="row mb-3">
-            <div class="col-md-4">
-                <label class="form-label">Đơn vị tính</label>
-                <select name="unit" class="form-select">
-                    <option value="">-- Chọn đơn vị --</option>
-                    <?php foreach ($unitOptions as $unitOption): ?>
-                        <option value="<?= htmlspecialchars($unitOption) ?>"
-                                <?= $currentUnit === $unitOption ? 'selected' : '' ?>>
-                            <?= htmlspecialchars($unitOption) ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Mã sản phẩm</label>
+                    <input type="text" name="product_code" class="form-control" value="<?= htmlspecialchars($product['ProductCode']) ?>" readonly>
+                    <div class="form-text">Mã sản phẩm được tạo tự động và không thay đổi khi chỉnh sửa.</div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Tên sản phẩm</label>
+                    <input type="text" name="product_name" class="form-control" value="<?= htmlspecialchars($product['ProductName']) ?>" required>
+                </div>
             </div>
-            <div class="col-md-4">
-                <label for="price" class="form-label">Giá bán</label>
-                <input type="text" inputmode="decimal" class="form-control" id="price" name="price"
-                       value="<?= htmlspecialchars($priceInput) ?>" data-product-price required>
+
+            <div class="mb-3">
+                <label class="form-label">Mô tả</label>
+                <textarea name="description" class="form-control" rows="3"><?= htmlspecialchars($product['Description'] ?? '') ?></textarea>
             </div>
-            <div class="col-md-4">
-                <label class="form-label">Số lượng tồn kho</label>
-                <input type="number" name="stock_quantity" class="form-control" value="<?= (int) $product['StockQuantity'] ?>" required>
+
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label class="form-label">Đơn vị tính</label>
+                    <select name="unit" class="form-select">
+                        <option value="">-- Chọn đơn vị --</option>
+                        <?php foreach ($unitOptions as $unitOption): ?>
+                            <option value="<?= htmlspecialchars($unitOption) ?>"
+                                    <?= $currentUnit === $unitOption ? 'selected' : '' ?>>
+                                <?= htmlspecialchars($unitOption) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="price" class="form-label">Giá bán</label>
+                    <input type="text" inputmode="decimal" class="form-control" id="price" name="price"
+                           value="<?= htmlspecialchars($priceInput) ?>" data-product-price required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Số lượng tồn kho</label>
+                    <input type="number" name="stock_quantity" class="form-control" value="<?= (int) $product['StockQuantity'] ?>" required>
+                </div>
             </div>
-        </div>
 
-        <div class="row mb-3">
-            <div class="col-md-6">
-                <label class="form-label">Danh mục</label>
-                <select name="category_id" class="form-select" required>
-                    <?php while ($cat = $categories->fetch_assoc()): ?>
-                        <option value="<?= $cat['CategoryID'] ?>" <?= $cat['CategoryID'] == $product['CategoryID'] ? 'selected' : '' ?>>
-                            <?= htmlspecialchars($cat['CategoryName']) ?>
-                        </option>
-                    <?php endwhile; ?>
-                </select>
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Danh mục</label>
+                    <select name="category_id" class="form-select" required>
+                        <?php while ($cat = $categories->fetch_assoc()): ?>
+                            <option value="<?= $cat['CategoryID'] ?>" <?= $cat['CategoryID'] == $product['CategoryID'] ? 'selected' : '' ?>>
+                                <?= htmlspecialchars($cat['CategoryName']) ?>
+                            </option>
+                        <?php endwhile; ?>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Nhà cung cấp</label>
+                    <select name="supplier_id" class="form-select" required>
+                        <?php while ($sup = $suppliers->fetch_assoc()): ?>
+                            <option value="<?= $sup['SupplierID'] ?>" <?= $sup['SupplierID'] == $product['SupplierID'] ? 'selected' : '' ?>>
+                                <?= htmlspecialchars($sup['SupplierName']) ?>
+                            </option>
+                        <?php endwhile; ?>
+                    </select>
+                </div>
             </div>
-            <div class="col-md-6">
-                <label class="form-label">Nhà cung cấp</label>
-                <select name="supplier_id" class="form-select" required>
-                    <?php while ($sup = $suppliers->fetch_assoc()): ?>
-                        <option value="<?= $sup['SupplierID'] ?>" <?= $sup['SupplierID'] == $product['SupplierID'] ? 'selected' : '' ?>>
-                            <?= htmlspecialchars($sup['SupplierName']) ?>
-                        </option>
-                    <?php endwhile; ?>
-                </select>
+
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" name="is_active" id="isActive"
+                       value="1" <?= (int) $product['IsActive'] === 1 ? 'checked' : '' ?>>
+                <label class="form-check-label" for="isActive">Đang kinh doanh</label>
             </div>
-        </div>
 
-        <div class="form-check mb-3">
-            <input class="form-check-input" type="checkbox" name="is_active" id="isActive"
-                   value="1" <?= (int) $product['IsActive'] === 1 ? 'checked' : '' ?>>
-            <label class="form-check-label" for="isActive">Đang kinh doanh</label>
-        </div>
+        </fieldset>
+        <fieldset>
+            <legend>Hình ảnh sản phẩm</legend>
 
-        <!-- Bắt đầu phần quản lý hình ảnh -->
-        <hr class="my-4">
-        <h4 class="mb-3">Hình ảnh sản phẩm</h4>
+            <div class="row">
+                <?php foreach ($productImageRows as $image): ?>
+                    <div class="col-md-3 mb-3">
+                        <div class="card h-100">
+                            <img src="/uploads/products/<?= htmlspecialchars($image['ImageFile']) ?>"
+                                 class="card-img-top" alt="<?= htmlspecialchars($image['AltText'] ?? '') ?>">
+                            <div class="card-body">
+                                <small class="text-muted">Thứ tự: <?= $image['SortOrder'] ?></small>
 
-        <div class="row">
-            <?php foreach ($productImageRows as $image): ?>
-                <div class="col-md-3 mb-3">
-                    <div class="card h-100">
-                        <img src="/uploads/products/<?= htmlspecialchars($image['ImageFile']) ?>"
-                             class="card-img-top" alt="<?= htmlspecialchars($image['AltText'] ?? '') ?>">
-                        <div class="card-body">
-                            <small class="text-muted">Thứ tự: <?= $image['SortOrder'] ?></small>
-
-                            <?php if ((int) $image['IsPrimary'] === 1): ?>
-                                <div class="mt-2">
-                                    <span class="badge bg-success">Ảnh chính</span>
-                                    <button type="submit" class="btn btn-outline-danger btn-sm mt-2"
-                                            name="delete_image" value="<?= $image['ProductImageID'] ?>"
-                                            formaction="/admin/products/edit.php?id=<?= $productID ?>" formmethod="post"
-                                            onclick="return confirm('Bạn có chắc muốn xóa ảnh này?');">
-                                        Xóa ảnh
-                                    </button>
-                                </div>
-                            <?php else: ?>
-                                <div class="mt-2">
-                                    <button type="submit" class="btn btn-outline-primary btn-sm mb-1"
-                                            name="set_primary_image" value="<?= $image['ProductImageID'] ?>"
-                                            formaction="/admin/products/edit.php?id=<?= $productID ?>" formmethod="post">
-                                        Đặt làm ảnh chính
-                                    </button>
-                                    <button type="submit" class="btn btn-outline-danger btn-sm"
-                                            name="delete_image" value="<?= $image['ProductImageID'] ?>"
-                                            formaction="/admin/products/edit.php?id=<?= $productID ?>" formmethod="post"
-                                            onclick="return confirm('Bạn có chắc muốn xóa ảnh này?');">
-                                        Xóa ảnh
-                                    </button>
-                                </div>
-                            <?php endif; ?>
+                                <?php if ((int) $image['IsPrimary'] === 1): ?>
+                                    <div class="mt-2">
+                                        <span class="badge bg-success">Ảnh chính</span>
+                                        <button type="submit" class="btn btn-outline-danger btn-sm mt-2"
+                                                name="delete_image" value="<?= $image['ProductImageID'] ?>"
+                                                formaction="/admin/products/edit.php?id=<?= $productID ?>" formmethod="post"
+                                                data-confirm="Bạn có chắc muốn xóa ảnh này?">
+                                            Xóa ảnh
+                                        </button>
+                                    </div>
+                                <?php else: ?>
+                                    <div class="mt-2">
+                                        <button type="submit" class="btn btn-outline-primary btn-sm mb-1"
+                                                name="set_primary_image" value="<?= $image['ProductImageID'] ?>"
+                                                formaction="/admin/products/edit.php?id=<?= $productID ?>" formmethod="post">
+                                            Đặt làm ảnh chính
+                                        </button>
+                                        <button type="submit" class="btn btn-outline-danger btn-sm"
+                                                name="delete_image" value="<?= $image['ProductImageID'] ?>"
+                                                formaction="/admin/products/edit.php?id=<?= $productID ?>" formmethod="post"
+                                                data-confirm="Bạn có chắc muốn xóa ảnh này?">
+                                            Xóa ảnh
+                                        </button>
+                                    </div>
+                                <?php endif; ?>
+                            </div>
                         </div>
                     </div>
-                </div>
-            <?php endforeach; ?>
-        </div>
-
-        <div class="mb-3 mt-3">
-            <label for="productImages" class="form-label">Thêm hình ảnh</label>
-            <input type="file" class="form-control" id="productImages" name="product_images[]" accept="image/jpeg,image/png,image/webp" multiple>
-            <div class="mt-3 mb-4">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <label class="form-label mb-0">Hoặc chọn từ ảnh đã lưu</label>
-                    <input type="search" class="form-control form-control-sm w-auto"
-                           id="librarySearch" placeholder="Tìm ảnh...">
-                </div>
-                <div class="row g-2" id="imageLibrary">
-                    <?php foreach ($libraryImages as $libraryImage): ?>
-                        <?php $isAttached = in_array($libraryImage, array_column($productImageRows, 'ImageFile'), true); ?>
-                        <div class="col-6 col-md-3 library-image-item"
-                             data-image-name="<?= htmlspecialchars(strtolower($libraryImage)) ?>">
-                            <label class="library-image-card d-block position-relative
-                                          <?= $isAttached ? 'border border-primary rounded' : '' ?>">
-                                <input type="checkbox" class="form-check-input position-absolute top-0 end-0 m-2"
-                                       name="existing_images[]" value="<?= htmlspecialchars($libraryImage) ?>"
-                                       <?= $isAttached ? 'checked' : '' ?>>
-                                <img class="img-fluid rounded w-100"
-                                     style="height: 130px; object-fit: contain; background: #f8fafc;"
-                                     src="/uploads/products/<?= rawurlencode($libraryImage) ?>"
-                                     alt="<?= htmlspecialchars($libraryImage) ?>">
-                                <small class="d-block text-truncate mt-1 px-1">
-                                    <?= htmlspecialchars($libraryImage) ?>
-                                </small>
-                            </label>
-                        </div>
-                    <?php endforeach; ?>
-                </div>
+                <?php endforeach; ?>
             </div>
-            <div class="form-text">Chấp nhận JPG, PNG hoặc WebP. Mỗi ảnh tối đa 2 MB.</div>
+
+            <div class="mb-3 mt-3">
+                <label for="productImages" class="form-label">Thêm hình ảnh</label>
+                <input type="file" class="form-control" id="productImages" name="product_images[]" accept="image/jpeg,image/png,image/webp" multiple>
+                <div class="mt-3 mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <label class="form-label mb-0">Hoặc chọn từ ảnh đã lưu</label>
+                        <input type="search" class="form-control form-control-sm w-auto"
+                               id="librarySearch" placeholder="Tìm ảnh...">
+                    </div>
+                    <div class="row g-2" id="imageLibrary">
+                        <?php foreach ($libraryImages as $libraryImage): ?>
+                            <?php $isAttached = in_array($libraryImage, array_column($productImageRows, 'ImageFile'), true); ?>
+                            <div class="col-6 col-md-3 library-image-item"
+                                 data-image-name="<?= htmlspecialchars(strtolower($libraryImage)) ?>">
+                                <label class="library-image-card d-block position-relative
+                                              <?= $isAttached ? 'border border-primary rounded' : '' ?>">
+                                    <input type="checkbox" class="form-check-input position-absolute top-0 end-0 m-2"
+                                           name="existing_images[]" value="<?= htmlspecialchars($libraryImage) ?>"
+                                           <?= $isAttached ? 'checked' : '' ?>>
+                                    <img class="img-fluid rounded w-100"
+                                         style="height: 130px; object-fit: contain; background: #f8fafc;"
+                                         src="/uploads/products/<?= rawurlencode($libraryImage) ?>"
+                                         alt="<?= htmlspecialchars($libraryImage) ?>">
+                                    <small class="d-block text-truncate mt-1 px-1">
+                                        <?= htmlspecialchars($libraryImage) ?>
+                                    </small>
+                                </label>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+                <div class="form-text">Chấp nhận JPG, PNG hoặc WebP. Mỗi ảnh tối đa 2 MB.</div>
+            </div>
+
+            <button type="submit" class="btn btn-outline-success mb-4" name="add_images" value="1">Thêm ảnh</button>
+            <!-- Kết thúc phần quản lý hình ảnh -->
+
+            <hr class="my-4">
+        </fieldset>
+        <div class="admin-form-actions">
+            <button type="submit" class="btn btn-primary">Cập nhật</button>
+            <a href="/admin/products/" class="btn btn-outline-secondary">Hủy</a>
         </div>
-
-        <button type="submit" class="btn btn-outline-success mb-4" name="add_images" value="1">Thêm ảnh</button>
-        <!-- Kết thúc phần quản lý hình ảnh -->
-
-        <hr class="my-4">
-        <button type="submit" class="btn btn-warning">Cập nhật</button>
-        <a href="/admin/products/" class="btn btn-secondary">Hủy</a>
     </form>
 </div>
 

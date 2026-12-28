@@ -19,16 +19,26 @@ require_once '/var/www/src/includes/admin/header.php';
 require_once '/var/www/src/includes/admin/navbar.php';
 ?>
 
-<div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2>Quản lý người giao hàng</h2>
+<div class="container admin-content" id="admin-main" role="main" tabindex="-1">
+    <div class="d-flex justify-content-between align-items-center mb-3 admin-page-heading">
+        <h1>Quản lý người giao hàng</h1>
         <a href="/admin/shippers/create.php" class="btn btn-primary">
             <i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Thêm người giao hàng
         </a>
     </div>
 
-    <div class="table-responsive">
-        <table class="table table-bordered table-striped">
+    <div class="admin-local-search">
+        <label for="admin-table-search" class="form-label">Tìm đơn vị giao hàng</label>
+        <div class="admin-search-input">
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            <input type="search" id="admin-table-search" class="form-control" data-table-search
+                   aria-controls="admin-list-table" placeholder="Nhập từ khóa để tìm">
+        </div>
+        <p class="admin-search-result" data-search-result role="status"></p>
+    </div>
+
+    <div class="table-responsive" tabindex="0" role="region" aria-label="Bảng dữ liệu">
+        <table id="admin-list-table" class="table admin-table table-bordered table-striped">
             <thead class="table-dark">
                 <tr>
                     <th>ID</th>
@@ -38,8 +48,11 @@ require_once '/var/www/src/includes/admin/navbar.php';
                 </tr>
             </thead>
             <tbody>
+                <?php if ($result->num_rows === 0): ?>
+                    <tr data-initial-empty><td colspan="4" class="text-center text-muted py-4">Chưa có đơn vị giao hàng. Bạn có thể thêm mới bằng nút phía trên.</td></tr>
+                <?php endif; ?>
                 <?php while ($shipper = $result->fetch_assoc()): ?>
-                    <tr>
+                    <tr data-search-row>
                         <td><?= $shipper['ShipperID'] ?></td>
                         <td><?= htmlspecialchars($shipper['ShipperName']) ?></td>
                         <td><?= htmlspecialchars($shipper['Phone'] ?? '') ?></td>
@@ -52,7 +65,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
                                 action="/admin/shippers/delete.php"
                                 method="post"
                                 class="d-inline"
-                                onsubmit="return confirm('Bạn có chắc muốn xóa người giao hàng này?');"
+                                data-confirm="Bạn có chắc muốn xóa người giao hàng này?"
                             >
                                 <input type="hidden" name="id" value="<?= $shipper['ShipperID'] ?>">
                                 <button type="submit" class="btn btn-sm btn-danger">
@@ -63,6 +76,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
                         </td>
                     </tr>
                 <?php endwhile; ?>
+                <tr data-search-empty hidden><td colspan="4" class="text-center text-muted">Không có đơn vị giao hàng phù hợp.</td></tr>
             </tbody>
         </table>
     </div>

@@ -89,200 +89,10 @@ require_once '/var/www/src/includes/admin/header.php';
 require_once '/var/www/src/includes/admin/navbar.php';
 ?>
 
-<style>
-    .dashboard-welcome {
-        display: flex;
-        align-items: flex-end;
-        justify-content: space-between;
-        gap: 16px;
-        margin-bottom: 24px;
-    }
-
-    .dashboard-welcome h2 {
-        margin: 0 0 5px;
-    }
-
-    .dashboard-welcome p {
-        margin: 0;
-        color: var(--admin-muted);
-    }
-
-    .dashboard-period {
-        color: var(--admin-muted);
-        font-size: .88rem;
-        white-space: nowrap;
-    }
-
-    .dashboard-stat {
-        height: 100%;
-        padding: 20px;
-        background: #fff;
-        border: 1px solid var(--admin-border);
-        border-radius: 9px;
-        box-shadow: 0 3px 12px rgba(27, 55, 75, .04);
-    }
-
-    .dashboard-stat-link {
-        display: block;
-        text-decoration: none;
-    }
-
-    .dashboard-stat-link:hover,
-    .dashboard-stat-link:focus-visible {
-        border-color: var(--admin-blue);
-    }
-
-    .dashboard-stat-top {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        margin-bottom: 16px;
-        color: var(--admin-muted);
-        font-size: .9rem;
-        font-weight: 500;
-    }
-
-    .dashboard-stat-icon {
-        display: inline-grid;
-        width: 40px;
-        height: 40px;
-        place-items: center;
-        color: var(--admin-blue-dark);
-        background: var(--admin-blue-soft);
-        border-radius: 9px;
-        font-size: 1rem;
-    }
-
-    .dashboard-stat-value {
-        color: var(--admin-ink);
-        font-size: clamp(1.35rem, 2.4vw, 1.8rem);
-        font-weight: 700;
-        line-height: 1.2;
-    }
-
-    .dashboard-stat-note {
-        margin-top: 6px;
-        color: var(--admin-muted);
-        font-size: .8rem;
-    }
-
-    .dashboard-panel {
-        height: 100%;
-        padding: 22px;
-        background: #fff;
-        border: 1px solid var(--admin-border);
-        border-radius: 9px;
-        box-shadow: 0 3px 12px rgba(27, 55, 75, .04);
-    }
-
-    .dashboard-panel-heading {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 12px;
-        margin-bottom: 18px;
-    }
-
-    .dashboard-panel-heading h3 {
-        margin: 0;
-        color: var(--admin-ink);
-        font-size: 1.05rem;
-        font-weight: 700;
-    }
-
-    .dashboard-panel-heading p {
-        margin: 5px 0 0;
-        color: var(--admin-muted);
-        font-size: .84rem;
-    }
-
-    .dashboard-chart-wrap {
-        position: relative;
-        height: 320px;
-    }
-
-    .dashboard-status-link {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        padding: 14px 0;
-        color: var(--admin-ink);
-        border-bottom: 1px solid var(--admin-border);
-        text-decoration: none;
-    }
-
-    .dashboard-status-link:last-child {
-        border-bottom: 0;
-    }
-
-    .dashboard-status-link:hover {
-        color: var(--admin-blue-dark);
-    }
-
-    .dashboard-status-link span {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-    }
-
-    .dashboard-status-link strong {
-        font-size: 1.1rem;
-    }
-
-    .dashboard-status-dot {
-        width: 9px;
-        height: 9px;
-        background: var(--admin-blue);
-        border-radius: 50%;
-    }
-
-    .dashboard-status-dot.pending {
-        background: #e5ae38;
-    }
-
-    .dashboard-status-dot.shipping {
-        background: #55a7c7;
-    }
-
-    .dashboard-status-dot.completed {
-        background: #5aa77a;
-    }
-
-    .dashboard-status-dot.cancelled {
-        background: #a4afb7;
-    }
-
-    .dashboard-recent-table {
-        min-width: 600px;
-    }
-
-    .dashboard-recent-table td,
-    .dashboard-recent-table th {
-        padding: 12px 10px !important;
-    }
-
-    @media (max-width: 767.98px) {
-        .dashboard-welcome {
-            align-items: flex-start;
-            flex-direction: column;
-        }
-
-        .dashboard-chart-wrap {
-            height: 260px;
-        }
-
-        .dashboard-panel {
-            padding: 17px;
-        }
-    }
-</style>
-
-<main class="container mt-4">
+<main class="container admin-content" id="admin-main" tabindex="-1">
     <div class="dashboard-welcome">
         <div>
-            <h2>Tổng quan kinh doanh</h2>
+            <h1>Tổng quan kinh doanh</h1>
             <p>Các chỉ số chính giúp bạn nắm nhanh tình hình cửa hàng.</p>
         </div>
         <span class="dashboard-period">
@@ -291,11 +101,11 @@ require_once '/var/www/src/includes/admin/navbar.php';
         </span>
     </div>
 
-    <div class="row g-3 mb-4">
+    <div class="row g-3 mb-4 dashboard-stats">
         <div class="col-12 col-sm-6 col-xl-3">
             <section class="dashboard-stat">
                 <div class="dashboard-stat-top">
-                    <span>Tổng doanh thu</span>
+                    <span>Tổng giá trị đơn hàng</span>
                     <span class="dashboard-stat-icon"><i class="fa-solid fa-sack-dollar" aria-hidden="true"></i></span>
                 </div>
                 <div class="dashboard-stat-value">
@@ -341,14 +151,14 @@ require_once '/var/www/src/includes/admin/navbar.php';
     <section class="dashboard-panel mb-4">
         <div class="dashboard-panel-heading">
             <div>
-                <h3>Đơn hàng gần đây</h3>
+                <h2>Đơn hàng gần đây</h2>
                 <p>5 đơn mới nhất, giúp bạn theo dõi hoạt động gần đây.</p>
             </div>
             <a href="/admin/orders/" class="btn btn-outline-primary btn-sm">
                 Xem tất cả <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
             </a>
         </div>
-        <div class="table-responsive">
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Bảng dữ liệu">
             <table class="table table-hover align-middle dashboard-recent-table">
                 <thead class="table-light">
                     <tr>
@@ -357,7 +167,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
                         <th>Khách hàng</th>
                         <th class="text-end">Tổng tiền</th>
                         <th>Trạng thái</th>
-                        <th></th>
+                        <th><span class="visually-hidden">Thao tác</span></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -372,13 +182,13 @@ require_once '/var/www/src/includes/admin/navbar.php';
                                 'Pending' => ['Chờ xác nhận', 'bg-warning text-dark'],
                                 'Confirmed' => ['Đã xác nhận', 'bg-primary'],
                                 'Shipping' => ['Đang giao', 'bg-info text-dark'],
-                                'Completed' => ['Hoàn thành', 'bg-success'],
-                                'Cancelled' => ['Đã hủy', 'bg-secondary'],
+                                'Completed' => ['Hoàn tất', 'bg-success'],
+                                'Cancelled' => ['Đã hủy', 'bg-danger'],
                                 default => [$order['Status'], 'bg-secondary']
                             };
                             ?>
                             <tr>
-                                <td class="fw-semibold">#<?= (int) $order['OrderID'] ?></td>
+                                <td><a href="/admin/orders/detail.php?id=<?= (int) $order['OrderID'] ?>">#<?= (int) $order['OrderID'] ?></a></td>
                                 <td><?= htmlspecialchars(date('d/m/Y H:i', strtotime($order['OrderDate']))) ?></td>
                                 <td><?= htmlspecialchars($order['CustomerName']) ?></td>
                                 <td class="text-end"><?= number_format((float) $order['TotalAmount'], 0, ',', '.') ?> đ</td>
@@ -405,16 +215,16 @@ require_once '/var/www/src/includes/admin/navbar.php';
             <section class="dashboard-panel">
                 <div class="dashboard-panel-heading">
                     <div>
-                        <h3>Doanh thu theo tháng</h3>
+                        <h2>Giá trị đơn hàng theo tháng</h2>
                         <p>12 tháng gần nhất · Không tính đơn đã hủy</p>
                     </div>
                     <span class="dashboard-stat-icon"><i class="fa-solid fa-chart-line" aria-hidden="true"></i></span>
                 </div>
                 <div class="dashboard-chart-wrap">
-                    <canvas id="revenueChart" role="img" aria-label="Biểu đồ doanh thu theo tháng trong 12 tháng gần nhất"></canvas>
+                    <canvas id="revenueChart" role="img" aria-label="Biểu đồ giá trị đơn hàng theo tháng trong 12 tháng gần nhất"></canvas>
                 </div>
                 <p class="dashboard-stat-note mt-3 mb-0">
-                    Doanh thu được tính từ tổng tiền đã lưu trên các đơn hàng chưa bị hủy.
+                    Tổng giá trị gồm các đơn chưa bị hủy, bao gồm đơn đang chờ xử lý.
                 </p>
             </section>
         </div>
@@ -422,7 +232,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
             <section class="dashboard-panel">
                 <div class="dashboard-panel-heading">
                     <div>
-                        <h3>Tình trạng đơn hàng</h3>
+                        <h2>Tình trạng đơn hàng</h2>
                         <p>Số đơn hiện có theo trạng thái</p>
                     </div>
                     <span class="dashboard-stat-icon"><i class="fa-solid fa-list-check" aria-hidden="true"></i></span>
@@ -432,7 +242,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
                     ['Pending', 'Chờ xác nhận', 'pending'],
                     ['Confirmed', 'Đã xác nhận', ''],
                     ['Shipping', 'Đang giao', 'shipping'],
-                    ['Completed', 'Hoàn thành', 'completed'],
+                    ['Completed', 'Hoàn tất', 'completed'],
                     ['Cancelled', 'Đã hủy', 'cancelled']
                 ];
                 ?>
@@ -450,7 +260,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
     </div>
 
     <p class="text-muted small mt-3 mb-0">
-        Đơn đã hủy không được tính vào doanh thu và giá trị đơn trung bình.
+        Các chỉ số được tính trên toàn bộ đơn hàng, ngoại trừ đơn đã hủy.
     </p>
 </main>
 
@@ -469,10 +279,10 @@ require_once '/var/www/src/includes/admin/navbar.php';
             data: {
                 labels: revenueData.labels,
                 datasets: [{
-                    label: 'Doanh thu',
+                    label: 'Giá trị đơn hàng',
                     data: revenueData.values,
-                    backgroundColor: 'rgba(74, 144, 194, 0.72)',
-                    borderColor: '#2e6f9b',
+                    backgroundColor: 'rgba(37, 99, 235, 0.8)',
+                    borderColor: '#2563eb',
                     borderWidth: 1,
                     borderRadius: 5,
                     maxBarThickness: 34

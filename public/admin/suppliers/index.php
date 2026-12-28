@@ -32,10 +32,10 @@ require_once '/var/www/src/includes/admin/header.php';
 require_once '/var/www/src/includes/admin/navbar.php';
 ?>
 
-<main class="container mt-4">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+<main class="container admin-content" id="admin-main" tabindex="-1">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3 admin-page-heading">
         <div>
-            <h2 class="mb-1">Quản lý nhà cung cấp</h2>
+            <h1 class="mb-1">Quản lý nhà cung cấp</h1>
             <p class="text-muted mb-0">Thông tin nhà cung cấp được sử dụng khi tạo và cập nhật sản phẩm.</p>
         </div>
         <a href="/admin/suppliers/create.php" class="btn btn-primary">
@@ -51,8 +51,18 @@ require_once '/var/www/src/includes/admin/navbar.php';
         <div class="alert alert-warning">Nhà cung cấp không tồn tại hoặc đã được xóa.</div>
     <?php endif; ?>
 
-    <div class="table-responsive">
-        <table class="table table-bordered table-striped align-middle">
+    <div class="admin-local-search">
+        <label for="admin-table-search" class="form-label">Tìm nhà cung cấp</label>
+        <div class="admin-search-input">
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            <input type="search" id="admin-table-search" class="form-control" data-table-search
+                   aria-controls="admin-list-table" placeholder="Nhập từ khóa để tìm">
+        </div>
+        <p class="admin-search-result" data-search-result role="status"></p>
+    </div>
+
+    <div class="table-responsive" tabindex="0" role="region" aria-label="Bảng dữ liệu">
+        <table id="admin-list-table" class="table admin-table table-bordered table-striped align-middle">
             <thead class="table-dark">
                 <tr>
                     <th>ID</th>
@@ -66,7 +76,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
             </thead>
             <tbody>
                 <?php if ($result->num_rows === 0): ?>
-                    <tr>
+                    <tr data-initial-empty>
                         <td colspan="7" class="text-center text-muted py-4">
                             Chưa có nhà cung cấp. Hãy thêm nhà cung cấp trước khi tạo sản phẩm.
                         </td>
@@ -74,7 +84,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
                 <?php else: ?>
                     <?php while ($supplier = $result->fetch_assoc()): ?>
                         <?php $productCount = (int) $supplier['ProductCount']; ?>
-                        <tr>
+                        <tr data-search-row>
                             <td><?= (int) $supplier['SupplierID'] ?></td>
                             <td class="fw-semibold"><?= htmlspecialchars($supplier['SupplierName']) ?></td>
                             <td><?= htmlspecialchars($supplier['ContactName'] ?? '') ?></td>
@@ -103,7 +113,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
                                         action="/admin/suppliers/delete.php"
                                         method="post"
                                         class="d-inline"
-                                        onsubmit="return confirm('Bạn có chắc muốn xóa nhà cung cấp này?');"
+                                        data-confirm="Bạn có chắc muốn xóa nhà cung cấp này?"
                                     >
                                         <input type="hidden" name="id" value="<?= (int) $supplier['SupplierID'] ?>">
                                         <button
@@ -129,6 +139,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
                         </tr>
                     <?php endwhile; ?>
                 <?php endif; ?>
+                <tr data-search-empty hidden><td colspan="7" class="text-center text-muted">Không có nhà cung cấp phù hợp.</td></tr>
             </tbody>
         </table>
     </div>

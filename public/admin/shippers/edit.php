@@ -45,6 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->bind_param('ssi', $shipperName, $phone, $shipperID);
 
         if ($stmt->execute()) {
+            $_SESSION['admin_notice'] = 'Đã cập nhật đơn vị giao hàng thành công.';
             header('Location: /admin/shippers/');
             exit;
         } else {
@@ -60,8 +61,9 @@ require_once '/var/www/src/includes/admin/navbar.php';
 
 ?>
 
-<div class="container mt-4">
-    <h2 class="mb-4">Sửa người giao hàng</h2>
+<div class="container admin-content admin-editor" id="admin-main" role="main" tabindex="-1">
+    <a href="/admin/shippers/" class="admin-back-link"><i class="fa-solid fa-arrow-left me-2" aria-hidden="true"></i>Quay lại danh sách</a>
+    <h1 class="mb-4">Sửa người giao hàng</h1>
 
     <?php if ($error !== ''): ?>
         <div class="alert alert-danger">
@@ -69,7 +71,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
         </div>
     <?php endif; ?>
 
-    <form method="post">
+    <form method="post" class="admin-form-panel">
         <div class="mb-3">
             <label for="shipper_name" class="form-label">Tên công ty giao hàng</label>
             <input
@@ -93,8 +95,10 @@ require_once '/var/www/src/includes/admin/navbar.php';
             >
         </div>
 
-        <button type="submit" class="btn btn-warning">Cập nhật</button>
-        <a href="/admin/shippers/" class="btn btn-secondary">Hủy</a>
+        <div class="admin-form-actions">
+            <button type="submit" class="btn btn-primary">Cập nhật</button>
+            <a href="/admin/shippers/" class="btn btn-outline-secondary">Hủy</a>
+        </div>
     </form>
 </div>
 

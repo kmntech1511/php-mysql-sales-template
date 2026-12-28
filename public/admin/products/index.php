@@ -51,13 +51,13 @@ require_once '/var/www/src/includes/admin/header.php';
 require_once '/var/www/src/includes/admin/navbar.php';
 ?>
 
-<div class="container mt-4">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h2 class="mb-0">Quản lý sản phẩm</h2>
+<div class="container admin-content" id="admin-main" role="main" tabindex="-1">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 admin-page-heading">
+        <h1 class="mb-0">Quản lý sản phẩm</h1>
         <a href="/admin/products/create.php" class="btn btn-primary"><i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Thêm sản phẩm</a>
     </div>
 
-    <form method="get" action="/admin/products/" class="row g-3 align-items-end mb-3">
+    <form method="get" action="/admin/products/" class="row g-3 align-items-end mb-3 admin-filter">
         <div class="col-sm-6 col-xl-3">
             <label for="product-keyword" class="form-label">Tìm sản phẩm</label>
             <input type="search" name="keyword" id="product-keyword" class="form-control"
@@ -91,18 +91,15 @@ require_once '/var/www/src/includes/admin/navbar.php';
         </div>
     </form>
 
-    <div class="table-responsive">
-        <table class="table table-bordered table-striped align-middle">
+    <div class="table-responsive" tabindex="0" role="region" aria-label="Bảng dữ liệu">
+        <table class="table table-hover align-middle admin-table">
             <thead class="table-dark">
                 <tr>
-                    <th>Hình ảnh</th>
-                    <th>Mã SP</th>
-                    <th>Tên sản phẩm</th>
+                    <th>Sản phẩm</th>
                     <th>Danh mục</th>
                     <th>Nhà cung cấp</th>
-                    <th>Đơn vị</th>
-                    <th>Giá</th>
-                    <th>Tồn kho</th>
+                    <th class="text-end">Giá</th>
+                    <th class="text-end">Tồn kho</th>
                     <th>Trạng thái</th>
                     <th>Thao tác</th>
                 </tr>
@@ -110,7 +107,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
             <tbody>
             <?php if ($result->num_rows === 0): ?>
                 <tr>
-                    <td colspan="10" class="text-center text-muted py-4">
+                    <td colspan="7" class="text-center text-muted py-4">
                         <?= $hasFilters ? 'Không tìm thấy sản phẩm phù hợp.' : 'Chưa có sản phẩm.' ?>
                     </td>
                 </tr>
@@ -122,18 +119,21 @@ require_once '/var/www/src/includes/admin/navbar.php';
                 ?>
                 <tr>
                     <td>
-                        <?php if ($imageFile): ?>
-                            <img src="/uploads/products/<?= htmlspecialchars($imageFile) ?>"
-                                 alt="<?= htmlspecialchars($altText) ?>" width="80" class="img-thumbnail">
-                        <?php else: ?>
-                            <span class="text-muted">Không có ảnh</span>
-                        <?php endif; ?>
+                        <div class="admin-product-cell">
+                            <?php if ($imageFile): ?>
+                                <img src="/uploads/products/<?= htmlspecialchars($imageFile) ?>" alt="<?= htmlspecialchars($altText) ?>"
+                                     class="admin-product-image" width="56" height="56" loading="lazy">
+                            <?php else: ?>
+                                <span class="admin-product-image d-grid align-items-center text-center text-muted"><i class="fa-regular fa-image" aria-label="Chưa có ảnh"></i></span>
+                            <?php endif; ?>
+                            <div>
+                                <a href="/admin/products/edit.php?id=<?= (int) $product['ProductID'] ?>"><?= htmlspecialchars($product['ProductName']) ?></a>
+                                <small><?= htmlspecialchars($product['ProductCode']) ?> · <?= htmlspecialchars($product['Unit'] ?? '') ?></small>
+                            </div>
+                        </div>
                     </td>
-                    <td><?= htmlspecialchars($product['ProductCode']) ?></td>
-                    <td><?= htmlspecialchars($product['ProductName']) ?></td>
                     <td><?= htmlspecialchars($product['CategoryName'] ?? '') ?></td>
                     <td><?= htmlspecialchars($product['SupplierName'] ?? '') ?></td>
-                    <td><?= htmlspecialchars($product['Unit'] ?? '') ?></td>
                     <td class="text-end"><?= number_format((float) $product['Price'], 0, ',', '.') ?> đ</td>
                     <td class="text-end"><?= (int) $product['StockQuantity'] ?></td>
                     <td>
@@ -149,7 +149,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
                             <span class="visually-hidden">Sửa</span>
                         </a>
                         <form action="/admin/products/delete.php" method="post" class="d-inline"
-                              onsubmit="return confirm('Bạn có chắc muốn xóa sản phẩm này?');">
+                              data-confirm="Bạn có chắc muốn xóa sản phẩm này?">
                             <input type="hidden" name="id" value="<?= $product['ProductID'] ?>">
                             <button type="submit" class="btn btn-sm btn-danger">
                                 <i class="fa-regular fa-trash-can" aria-hidden="true"></i>

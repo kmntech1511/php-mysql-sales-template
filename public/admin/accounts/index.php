@@ -87,7 +87,7 @@ require_once '/var/www/src/includes/admin/header.php';
 require_once '/var/www/src/includes/admin/navbar.php';
 ?>
 
-<main class="container mt-4">
+<main class="container admin-content" id="admin-main" tabindex="-1">
     <h1 class="h2 mb-3">Quản lý tài khoản</h1>
 
     <?php if (isset($messages[$notice])): ?>
@@ -96,7 +96,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
         </div>
     <?php endif; ?>
 
-    <form method="get" action="/admin/accounts/" class="row g-3 align-items-end mb-3">
+    <form method="get" action="/admin/accounts/" class="row g-3 align-items-end mb-3 admin-filter">
         <div class="col-sm-7 col-lg-4">
             <label for="account-keyword" class="form-label">Tìm tài khoản</label>
             <input type="search" name="keyword" id="account-keyword" class="form-control"
@@ -110,8 +110,8 @@ require_once '/var/www/src/includes/admin/navbar.php';
         </div>
     </form>
 
-    <div class="table-responsive">
-        <table class="table table-bordered table-striped align-middle">
+    <div class="table-responsive" tabindex="0" role="region" aria-label="Bảng dữ liệu">
+        <table class="table table-hover align-middle admin-table">
             <thead class="table-dark">
                 <tr>
                     <th scope="col">Mã tài khoản</th>
@@ -141,7 +141,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
                         <td><?= $customerID ?></td>
                         <td><?= htmlspecialchars($account['CustomerName']) ?></td>
                         <td><?= htmlspecialchars($account['Email']) ?></td>
-                        <td><?= $role ?></td>
+                        <td><span class="badge <?= $isAdminAccount ? 'bg-primary' : ($isEmployee ? 'bg-success' : 'bg-secondary') ?>"><?= $role ?></span></td>
                         <td><?= $account['EmployeeID'] === null ? '—' : (int) $account['EmployeeID'] ?></td>
                         <td class="text-nowrap">
                                 <?php if ($isEmployee && !$isAdminAccount): ?>

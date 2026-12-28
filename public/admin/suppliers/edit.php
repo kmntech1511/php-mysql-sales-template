@@ -74,6 +74,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($stmt->execute()) {
             $stmt->close();
             $conn->close();
+            $_SESSION['admin_notice'] = 'Đã cập nhật nhà cung cấp thành công.';
             header('Location: /admin/suppliers/');
             exit;
         }
@@ -87,15 +88,16 @@ require_once '/var/www/src/includes/admin/header.php';
 require_once '/var/www/src/includes/admin/navbar.php';
 ?>
 
-<main class="container mt-4">
-    <h2 class="mb-1">Cập nhật nhà cung cấp</h2>
+<main class="container admin-content admin-editor" id="admin-main" tabindex="-1">
+    <a href="/admin/suppliers/" class="admin-back-link"><i class="fa-solid fa-arrow-left me-2" aria-hidden="true"></i>Quay lại danh sách</a>
+    <h1 class="mb-1">Cập nhật nhà cung cấp</h1>
     <p class="text-muted mb-4">Chỉnh sửa thông tin nhà cung cấp #<?= (int) $supplierID ?>.</p>
 
     <?php if ($error !== ''): ?>
         <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
     <?php endif; ?>
 
-    <form method="post">
+    <form method="post" class="admin-form-panel">
         <div class="row g-3">
             <div class="col-md-6">
                 <label for="supplier_name" class="form-label">Tên nhà cung cấp <span class="text-danger">*</span></label>
@@ -134,10 +136,12 @@ require_once '/var/www/src/includes/admin/navbar.php';
         </div>
 
         <div class="d-flex gap-2 mt-4">
+            <div class="admin-form-actions">
             <button type="submit" class="btn btn-primary">
-                <i class="fa-solid fa-floppy-disk me-2" aria-hidden="true"></i>Lưu thay đổi
+            <i class="fa-solid fa-floppy-disk me-2" aria-hidden="true"></i>Lưu thay đổi
             </button>
             <a href="/admin/suppliers/" class="btn btn-outline-secondary">Hủy</a>
+            </div>
         </div>
     </form>
 </main>

@@ -10,8 +10,8 @@ $statuses = [
     'Pending' => ['Chờ xác nhận', 'bg-warning text-dark'],
     'Confirmed' => ['Đã xác nhận', 'bg-primary'],
     'Shipping' => ['Đang giao', 'bg-info text-dark'],
-    'Completed' => ['Hoàn thành', 'bg-success'],
-    'Cancelled' => ['Đã hủy', 'bg-secondary'],
+    'Completed' => ['Hoàn tất', 'bg-success'],
+    'Cancelled' => ['Đã hủy', 'bg-danger'],
 ];
 $statusFilter = (string) filter_input(INPUT_GET, 'status');
 if ($statusFilter !== 'processing' && !isset($statuses[$statusFilter])) {
@@ -53,15 +53,15 @@ require_once '/var/www/src/includes/admin/navbar.php';
 
 ?>
 
-<div class="container mt-4">
+<div class="container admin-content" id="admin-main" role="main" tabindex="-1">
 
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex justify-content-between align-items-center mb-3 admin-page-heading">
 
-        <h2 class="mb-0">Quản lý đơn hàng</h2>
+        <h1 class="mb-0">Quản lý đơn hàng</h1>
 
     </div>
 
-    <form method="get" action="/admin/orders/" class="row g-3 align-items-end mb-3">
+    <form method="get" action="/admin/orders/" class="row g-3 align-items-end mb-3 admin-filter">
         <div class="col-sm-6 col-lg-3">
             <label for="order-id" class="form-label">Mã đơn</label>
             <input type="search" name="order_id" id="order-id" class="form-control"
@@ -88,9 +88,9 @@ require_once '/var/www/src/includes/admin/navbar.php';
         <p class="alert alert-warning" role="status">Vui lòng nhập mã đơn hợp lệ, ví dụ 123.</p>
     <?php endif; ?>
 
-    <div class="table-responsive">
+    <div class="table-responsive" tabindex="0" role="region" aria-label="Bảng dữ liệu">
 
-        <table class="table table-bordered table-striped align-middle">
+        <table class="table table-hover align-middle admin-table">
 
             <thead class="table-dark">
                 <tr>
@@ -98,7 +98,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
                     <th>Ngày đặt</th>
                     <th>Khách hàng</th>
                     <th>Điện thoại</th>
-                    <th>Tổng tiền</th>
+                    <th class="text-end">Tổng tiền</th>
                     <th>Trạng thái</th>
                     <th>Thao tác</th>
                 </tr>
@@ -118,7 +118,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
                 <tr>
 
                     <td>
-                        #<?= (int) $order['OrderID'] ?>
+                        <a href="/admin/orders/detail.php?id=<?= (int) $order['OrderID'] ?>">#<?= (int) $order['OrderID'] ?></a>
                     </td>
 
                     <td>
