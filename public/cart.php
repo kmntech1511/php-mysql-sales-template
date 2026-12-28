@@ -6,7 +6,7 @@ requireShoppingAccess($conn);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    if (isset($_POST['update_cart'])) {
+    if (isset($_POST['update_cart']) || isset($_POST['checkout_cart'])) {
 
         $quantities = $_POST['quantities'] ?? [];
 
@@ -58,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 min($quantity, $stockQuantity);
         }
 
-        header('Location: /cart.php');
+        header('Location: ' . (isset($_POST['checkout_cart']) ? '/checkout.php' : '/cart.php'));
         exit;
     }
 
@@ -141,257 +141,76 @@ require_once '/var/www/src/includes/frontend/navbar.php';
 
 ?>
 
-<main class="container py-5">
-
-    <div class="mb-4">
-
-        <h1>Giỏ hàng</h1>
-
-        <p class="text-muted">
-            Các sản phẩm bạn đã chọn.
-        </p>
-
+<main class="container commerce-page">
+    <nav aria-label="Các bước đặt hàng" class="commerce-steps">
+        <ol>
+            <li aria-current="step"><span>1</span>Giỏ hàng</li>
+            <li><span>2</span>Thông tin nhận hàng</li>
+            <li><span>3</span>Hoàn tất</li>
+        </ol>
+    </nav>
+    <div class="commerce-page-heading">
+        <div><h1>Giỏ hàng của bạn</h1><p class="commerce-muted mb-0"><?= count($cartItems) ?> sản phẩm đã chọn</p></div>
+        <a href="/products.php" class="commerce-text-link">← Tiếp tục mua sắm</a>
     </div>
-
-    <?php if (empty($cartItems)): ?>
-
-        <div class="alert alert-info">
-            Giỏ hàng của bạn đang trống.
-        </div>
-
-        <a
-            href="/products.php"
-            class="btn btn-primary"
-        >
-            <i class="fa-solid fa-arrow-left me-2" aria-hidden="true"></i>
-            Tiếp tục mua hàng
-        </a>
-
+    <?php if (!$cartItems): ?>
+        <section class="commerce-panel commerce-empty">
+            <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
+            <h2>Giỏ hàng đang trống</h2>
+            <p class="commerce-muted">Khám phá các thiết bị và chọn sản phẩm phù hợp với bạn.</p>
+            <a href="/products.php" class="btn btn-primary commerce-primary-action">Khám phá sản phẩm</a>
+        </section>
     <?php else: ?>
-
-        <form method="post" action="/cart.php">
-
-            <div class="table-responsive">
-
-                <table class="table align-middle">
-
-                    <thead>
-
-                        <tr>
-                            <th>Sản phẩm</th>
-                            <th class="text-end">Đơn giá</th>
-                            <th class="text-center">Số lượng</th>
-                            <th class="text-end">Thành tiền</th>
-                            <th class="text-center">Thao tác</th>
-                        </tr>
-
-                    </thead>
-
-                    <tbody>
-
-                        <?php foreach ($cartItems as $item): ?>
-
-                            <tr>
-
-                                <td>
-
-                                    <div
-                                        class="d-flex
-                                               align-items-center
-                                               gap-3"
-                                    >
-
-                                        <?php if (!empty($item['ImageFile'])): ?>
-
-                                            <img
-                                                src="/uploads/products/<?=
-                                                    htmlspecialchars(
-                                                        $item['ImageFile']
-                                                    )
-                                                ?>"
-                                                alt="<?=
-                                                    htmlspecialchars(
-                                                        $item['ProductName']
-                                                    )
-                                                ?>"
-                                                style="
-                                                    width: 80px;
-                                                    height: 80px;
-                                                    object-fit: contain;
-                                                "
-                                            >
-
-                                        <?php endif; ?>
-
-                                        <div>
-
-                                            <strong>
-                                                <?=
-                                                    htmlspecialchars(
-                                                        $item['ProductName']
-                                                    )
-                                                ?>
-                                            </strong>
-
-                                            <div class="text-muted small">
-                                                <?=
-                                                    htmlspecialchars(
-                                                        $item['ProductCode']
-                                                    )
-                                                ?>
-                                            </div>
-
-                                        </div>
-
-                                    </div>
-
-                                </td>
-
-                                <td class="text-end">
-
-                                    <?=
-                                        number_format(
-                                            (float) $item['Price'],
-                                            0,
-                                            ',',
-                                            '.'
-                                        )
-                                    ?> đ
-
-                                </td>
-
-                                <td class="text-center">
-
-                                    <input
-                                        type="number"
-                                        name="quantities[<?=
-                                            (int) $item['ProductID']
-                                        ?>]"
-                                        value="<?=
-                                            (int) $item['Quantity']
-                                        ?>"
-                                        min="1"
-                                        max="<?=
-                                            (int) $item['StockQuantity']
-                                        ?>"
-                                        class="form-control mx-auto"
-                                        style="width: 90px;"
-                                    >
-
-                                </td>
-
-                                <td class="text-end fw-bold">
-
-                                    <?=
-                                        number_format(
-                                            (float) $item['Subtotal'],
-                                            0,
-                                            ',',
-                                            '.'
-                                        )
-                                    ?> đ
-
-                                </td>
-
-                                <td class="text-center">
-
-                                    <button
-                                        type="submit"
-                                        name="remove_product"
-                                        value="<?=
-                                            (int) $item['ProductID']
-                                        ?>"
-                                        class="btn btn-sm btn-outline-danger"
-                                        formnovalidate
-                                    >
-                                        <i class="fa-regular fa-trash-can me-1" aria-hidden="true"></i>
-                                        Xóa
-                                    </button>
-
-                                </td>
-
-                            </tr>
-
-                        <?php endforeach; ?>
-
-                    </tbody>
-
-                    <tfoot>
-
-                        <tr>
-
-                            <th
-                                colspan="3"
-                                class="text-end"
-                            >
-                                Tổng cộng
-                            </th>
-
-                            <th class="text-end fs-5">
-
-                                <?=
-                                    number_format(
-                                        $totalAmount,
-                                        0,
-                                        ',',
-                                        '.'
-                                    )
-                                ?> đ
-
-                            </th>
-
-                            <th></th>
-
-                        </tr>
-
-                    </tfoot>
-
-                </table>
-
-            </div>
-
-            <div class="d-flex justify-content-end mt-3">
-
-                <button
-                    type="submit"
-                    name="update_cart"
-                    class="btn btn-primary"
-                >
-                    <i class="fa-solid fa-rotate me-2" aria-hidden="true"></i>
-                    Cập nhật giỏ hàng
+        <form method="post" action="/cart.php" class="commerce-two-column" id="commerce-cart">
+            <section class="commerce-panel">
+                <h2 class="commerce-panel-heading">Sản phẩm đã chọn</h2>
+                <?php foreach ($cartItems as $item): ?>
+                    <article class="commerce-cart-item" data-cart-item data-price="<?= htmlspecialchars((string) $item['Price']) ?>">
+                        <a href="/product-detail.php?id=<?= (int) $item['ProductID'] ?>" class="commerce-item-image">
+                            <?php if (!empty($item['ImageFile'])): ?>
+                                <img src="/uploads/products/<?= htmlspecialchars($item['ImageFile']) ?>"
+                                     alt="<?= htmlspecialchars($item['ProductName']) ?>" width="96" height="96" loading="lazy">
+                            <?php else: ?><i class="fa-regular fa-image" aria-label="Chưa có ảnh"></i><?php endif; ?>
+                        </a>
+                        <div class="commerce-item-info">
+                            <a class="commerce-item-name" href="/product-detail.php?id=<?= (int) $item['ProductID'] ?>"><?= htmlspecialchars($item['ProductName']) ?></a>
+                            <p class="commerce-muted small mb-2"><?= htmlspecialchars($item['ProductCode']) ?></p>
+                            <p class="mb-0"><?= number_format((float) $item['Price'], 0, ',', '.') ?> đ</p>
+                        </div>
+                        <div class="commerce-item-actions">
+                            <div class="commerce-quantity" data-quantity>
+                                <button type="button" data-step="-1" aria-label="Giảm số lượng <?= htmlspecialchars($item['ProductName']) ?>">−</button>
+                                <input type="number" name="quantities[<?= (int) $item['ProductID'] ?>]"
+                                       value="<?= (int) $item['Quantity'] ?>" min="1" max="<?= (int) $item['StockQuantity'] ?>"
+                                       aria-label="Số lượng <?= htmlspecialchars($item['ProductName']) ?>" required>
+                                <button type="button" data-step="1" aria-label="Tăng số lượng <?= htmlspecialchars($item['ProductName']) ?>">+</button>
+                            </div>
+                            <strong data-subtotal><?= number_format((float) $item['Subtotal'], 0, ',', '.') ?> đ</strong>
+                            <button type="submit" name="remove_product" value="<?= (int) $item['ProductID'] ?>"
+                                    class="commerce-remove" formnovalidate aria-label="Xóa <?= htmlspecialchars($item['ProductName']) ?>">
+                                <i class="fa-regular fa-trash-can me-1" aria-hidden="true"></i>Xóa
+                            </button>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
+                <div class="commerce-cart-footer">
+                    <p class="commerce-muted small mb-0" id="cart-change-note" role="status">Kiểm tra số lượng trước khi đặt hàng.</p>
+                    <button type="submit" name="update_cart" class="btn btn-outline-primary">Lưu giỏ hàng</button>
+                </div>
+            </section>
+            <aside class="commerce-panel commerce-summary">
+                <h2>Tóm tắt giỏ hàng</h2>
+                <div class="commerce-total">
+                    <span>Tổng tiền sản phẩm</span>
+                    <strong data-cart-total aria-live="polite"><?= number_format($totalAmount, 0, ',', '.') ?> đ</strong>
+                </div>
+                <button type="submit" name="checkout_cart" class="btn btn-primary commerce-primary-action w-100">
+                    Tiến hành đặt hàng <i class="fa-solid fa-arrow-right ms-2" aria-hidden="true"></i>
                 </button>
-
-            </div>
-
+                <p class="commerce-muted small mt-3 mb-0">Bạn sẽ điền thông tin nhận hàng ở bước tiếp theo.</p>
+            </aside>
         </form>
-
-        <div
-    class="d-flex
-           justify-content-between
-           align-items-center
-           mt-4"
->
-    <a
-        href="/products.php"
-        class="btn btn-outline-secondary"
-    >
-        <i class="fa-solid fa-arrow-left me-2" aria-hidden="true"></i>
-        Tiếp tục mua hàng
-    </a>
-
-    <a
-        href="/checkout.php"
-        class="btn btn-primary"
-    >
-        <i class="fa-solid fa-lock me-2" aria-hidden="true"></i>
-        Tiến hành đặt hàng
-    </a>
-</div>
-
     <?php endif; ?>
-
 </main>
 
-<?php
-
-require_once '/var/www/src/includes/frontend/footer.php';
+<?php require_once '/var/www/src/includes/frontend/footer.php'; ?>

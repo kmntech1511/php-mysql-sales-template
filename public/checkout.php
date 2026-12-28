@@ -89,6 +89,7 @@ $email = '';
 $phone = '';
 $address = '';
 $errorMessage = '';
+$fieldErrors = [];
 
 // 8.2. Đọc thông tin tài khoản từ database
 if ($isLoggedIn) {
@@ -144,9 +145,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['place_order'])) {
         $address = trim($_POST['address'] ?? '');
     }
 
-    if (($isLoggedIn && ($phone === '' || $address === '')) || (!$isLoggedIn && ($customerName === '' || $phone === '' || $address === ''))) {
-        $errorMessage = 'Vui lòng nhập đầy đủ thông tin khách hàng.';
-    } else {
+    if (!$isLoggedIn && ($customerName === '' || mb_strlen($customerName) > 100)) {
+        $fieldErrors['customer_name'] = 'Vui lòng nhập họ tên, tối đa 100 ký tự.';
+    }
+    if ($phone === '' || mb_strlen($phone) > 20) {
+        $fieldErrors['phone'] = 'Vui lòng nhập số điện thoại, tối đa 20 ký tự.';
+    }
+    if ($address === '' || mb_strlen($address) > 200) {
+        $fieldErrors['address'] = 'Vui lòng nhập địa chỉ nhận hàng, tối đa 200 ký tự.';
+    }
+
+    if (!$fieldErrors) {
         try {
             $conn->begin_transaction();
 
@@ -320,120 +329,79 @@ require_once '/var/www/src/includes/frontend/header.php';
 require_once '/var/www/src/includes/frontend/navbar.php';
 ?>
 
-<div class="container py-4">
-    <h1 class="h3 mb-4">Đặt hàng</h1>
-
+<main class="container commerce-page">
+    <nav aria-label="Các bước đặt hàng" class="commerce-steps">
+        <ol>
+            <li class="is-complete"><a href="/cart.php"><span>1</span>Giỏ hàng</a></li>
+            <li aria-current="step"><span>2</span>Thông tin nhận hàng</li>
+            <li><span>3</span>Hoàn tất</li>
+        </ol>
+    </nav>
+    <div class="commerce-page-heading">
+        <div><h1>Thông tin nhận hàng</h1><p class="commerce-muted mb-0">Kiểm tra thông tin và sản phẩm trước khi xác nhận.</p></div>
+    </div>
     <?php if ($errorMessage !== ''): ?>
-        <div class="alert alert-danger">
-            <?= htmlspecialchars($errorMessage) ?>
+        <div class="commerce-notice commerce-notice-warning" role="alert">
+            <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+            <span><?= htmlspecialchars($errorMessage) ?></span>
         </div>
     <?php endif; ?>
-
-    <div class="row g-4">
-        <div class="col-lg-7">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <h2 class="h5 mb-3">Thông tin khách hàng</h2>
-                    <form method="post">
-                        <!-- 8.5. Điều chỉnh form Checkout -->
-                        <?php if ($isLoggedIn): ?>
-                            <div class="mb-3">
-                                <label class="form-label">Họ và tên</label>
-                                <input
-                                    type="text"
-                                    class="form-control"
-                                    value="<?= htmlspecialchars($customerName) ?>"
-                                    readonly
-                                >
-                            </div>
-
-                            <div class="mb-3">
-                                <label class="form-label">Email</label>
-                                <input
-                                    type="email"
-                                    class="form-control"
-                                    value="<?= htmlspecialchars($email) ?>"
-                                    readonly
-                                >
-                            </div>
-                        <?php else: ?>
-                            <div class="mb-3">
-                                <label for="customer_name" class="form-label">Họ tên</label>
-                                <input
-                                    type="text"
-                                    class="form-control"
-                                    id="customer_name"
-                                    name="customer_name"
-                                    value="<?= htmlspecialchars($customerName) ?>"
-                                    required
-                                >
-                            </div>
-                        <?php endif; ?>
-
-                        <div class="mb-3">
-                            <label for="phone" class="form-label">Số điện thoại</label>
-                            <input
-                                type="text"
-                                class="form-control"
-                                id="phone"
-                                name="phone"
-                                value="<?= htmlspecialchars($phone) ?>"
-                                required
-                            >
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="address" class="form-label">Địa chỉ</label>
-                            <textarea
-                                class="form-control"
-                                id="address"
-                                name="address"
-                                rows="3"
-                                required
-                            ><?= htmlspecialchars($address) ?></textarea>
-                        </div>
-
-                        <button type="submit" name="place_order" class="btn btn-success">
-                            <i class="fa-solid fa-check me-2" aria-hidden="true"></i>
-                            Xác nhận đặt hàng
-                        </button>
-                    </form>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-lg-5">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <h2 class="h5 mb-3">Đơn hàng của bạn</h2>
-                    <?php foreach ($cartItems as $item): ?>
-                        <div class="d-flex justify-content-between border-bottom py-2">
-                            <div>
-                                <strong><?= htmlspecialchars($item['ProductName']) ?></strong>
-                                <div class="small text-muted">
-                                    <?= (int) $item['Quantity'] ?> × <?= number_format((float) $item['Price'], 0, ',', '.') ?> đ
-                                </div>
-                            </div>
-                            <div>
-                                <?= number_format((float) $item['Subtotal'], 0, ',', '.') ?> đ
-                            </div>
-                        </div>
-                    <?php endforeach; ?>
-
-                    <div class="d-flex justify-content-between fw-bold fs-5 pt-3">
-                        <span>Tổng cộng</span>
-                        <span><?= number_format((float) $total, 0, ',', '.') ?> đ</span>
+    <form method="post" class="commerce-two-column" id="commerce-checkout" novalidate>
+        <section class="commerce-panel">
+            <h2>Người nhận hàng</h2>
+            <div class="commerce-fields">
+                <?php if ($isLoggedIn): ?>
+                    <div class="commerce-account-summary">
+                        <i class="fa-regular fa-user" aria-hidden="true"></i>
+                        <div><strong><?= htmlspecialchars($customerName) ?></strong><span><?= htmlspecialchars($email) ?></span></div>
                     </div>
-
-                    <a href="/cart.php" class="btn btn-outline-secondary mt-3">
-                        Quay lại giỏ hàng
-                    </a>
+                <?php else: ?>
+                    <div>
+                        <label for="customer_name" class="form-label">Họ và tên <span class="text-danger" aria-hidden="true">*</span></label>
+                        <input type="text" class="form-control" id="customer_name" name="customer_name"
+                               value="<?= htmlspecialchars($customerName) ?>" autocomplete="name" maxlength="100" required
+                               aria-describedby="customer_name-error" aria-invalid="<?= isset($fieldErrors['customer_name']) ? 'true' : 'false' ?>">
+                        <p class="commerce-field-error" id="customer_name-error" aria-live="polite" <?= isset($fieldErrors['customer_name']) ? '' : 'hidden' ?>><?= htmlspecialchars($fieldErrors['customer_name'] ?? '') ?></p>
+                    </div>
+                <?php endif; ?>
+                <div>
+                    <label for="phone" class="form-label">Số điện thoại <span class="text-danger" aria-hidden="true">*</span></label>
+                    <input type="tel" class="form-control" id="phone" name="phone" value="<?= htmlspecialchars($phone) ?>"
+                           autocomplete="tel" maxlength="20" required aria-describedby="phone-error"
+                           aria-invalid="<?= isset($fieldErrors['phone']) ? 'true' : 'false' ?>">
+                    <p class="commerce-field-error" id="phone-error" aria-live="polite" <?= isset($fieldErrors['phone']) ? '' : 'hidden' ?>><?= htmlspecialchars($fieldErrors['phone'] ?? '') ?></p>
+                </div>
+                <div>
+                    <label for="address" class="form-label">Địa chỉ nhận hàng <span class="text-danger" aria-hidden="true">*</span></label>
+                    <textarea class="form-control" id="address" name="address" rows="3" autocomplete="street-address"
+                              maxlength="200" required aria-describedby="address-help address-error"
+                              aria-invalid="<?= isset($fieldErrors['address']) ? 'true' : 'false' ?>"><?= htmlspecialchars($address) ?></textarea>
+                    <p class="commerce-muted small mt-2 mb-0" id="address-help">Ghi đầy đủ số nhà, đường, phường/xã và tỉnh/thành phố.</p>
+                    <p class="commerce-field-error" id="address-error" aria-live="polite" <?= isset($fieldErrors['address']) ? '' : 'hidden' ?>><?= htmlspecialchars($fieldErrors['address'] ?? '') ?></p>
                 </div>
             </div>
-        </div>
-    </div>
-</div>
+        </section>
+        <aside class="commerce-panel commerce-summary">
+            <div class="commerce-summary-heading"><h2>Đơn hàng của bạn</h2><a href="/cart.php">Chỉnh sửa</a></div>
+            <?php foreach ($cartItems as $item): ?>
+                <div class="commerce-order-item">
+                    <div class="commerce-item-image">
+                        <?php if (!empty($item['ImageFile'])): ?>
+                            <img src="/uploads/products/<?= htmlspecialchars($item['ImageFile']) ?>" alt="" width="64" height="64" loading="lazy">
+                        <?php else: ?><i class="fa-regular fa-image" aria-hidden="true"></i><?php endif; ?>
+                    </div>
+                    <div class="commerce-item-info"><strong><?= htmlspecialchars($item['ProductName']) ?></strong>
+                        <span class="commerce-muted small"><?= (int) $item['Quantity'] ?> × <?= number_format((float) $item['Price'], 0, ',', '.') ?> đ</span>
+                    </div>
+                    <strong><?= number_format((float) $item['Subtotal'], 0, ',', '.') ?> đ</strong>
+                </div>
+            <?php endforeach; ?>
+            <div class="commerce-total"><span>Tổng tiền sản phẩm</span><strong><?= number_format((float) $total, 0, ',', '.') ?> đ</strong></div>
+            <button type="submit" name="place_order" class="btn btn-primary commerce-primary-action w-100">
+                Xác nhận đặt hàng <i class="fa-solid fa-arrow-right ms-2" aria-hidden="true"></i>
+            </button>
+        </aside>
+    </form>
+</main>
 
-<?php
-require_once '/var/www/src/includes/frontend/footer.php';
-?>
+<?php require_once '/var/www/src/includes/frontend/footer.php'; ?>
