@@ -10,6 +10,13 @@
                 <i class="fa-regular fa-id-card me-2" aria-hidden="true"></i>Hồ sơ của tôi
             </a>
         </li>
+        <?php if (!canAccessBackOffice($conn)): ?>
+            <li>
+                <a class="dropdown-item" href="/my-orders.php">
+                    <i class="fa-solid fa-bag-shopping me-2" aria-hidden="true"></i>Đơn hàng của tôi
+                </a>
+            </li>
+        <?php endif; ?>
         <li><hr class="dropdown-divider"></li>
         <li>
             <a class="dropdown-item" href="/logout.php">
