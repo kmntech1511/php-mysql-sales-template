@@ -21,6 +21,9 @@ $sqlOrder = "
         o.OrderDate,
         o.TotalAmount,
         o.Status,
+        o.ShipperID,
+        s.ShipperName,
+        s.Phone AS ShipperPhone,
         c.CustomerName,
         c.ContactName,
         c.Phone,
@@ -28,12 +31,10 @@ $sqlOrder = "
         c.City,
         c.PostalCode,
         c.Country
-    FROM
-        orders AS o,
-        customers AS c
-    WHERE
-        o.CustomerID = c.CustomerID
-        AND o.OrderID = ?
+    FROM orders AS o
+    JOIN customers AS c ON o.CustomerID = c.CustomerID
+    LEFT JOIN shippers AS s ON o.ShipperID = s.ShipperID
+    WHERE o.OrderID = ?
 ";
 
 $stmtOrder = $conn->prepare($sqlOrder);
@@ -88,7 +89,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'
          * Trạng thái phải được kiểm tra lại trong transaction.
          */
         $sqlLockOrder = "
-            SELECT Status
+            SELECT Status, ShipperID
             FROM orders
             WHERE OrderID = ?
             FOR UPDATE
@@ -123,6 +124,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'
             throw new Exception(
                 'Không thể chuyển sang trạng thái đã chọn.'
             );
+        }
+
+        $shipperID = $lockedOrder['ShipperID'];
+
+        // Chỉ thay đơn vị giao hàng khi xác nhận hoặc bắt đầu giao đơn.
+        if (in_array($newStatus, ['Confirmed', 'Shipping'], true)) {
+            $submittedShipper = $_POST['shipper_id'] ?? ($shipperID ?? '');
+            $shipperID = $submittedShipper === '' ? null : filter_var(
+                $submittedShipper,
+                FILTER_VALIDATE_INT,
+                ['options' => ['min_range' => 1]]
+            );
+
+            if ($shipperID === false) {
+                throw new Exception('Đơn vị giao hàng không hợp lệ.');
+            }
+
+            if ($newStatus === 'Shipping' && $shipperID === null) {
+                throw new Exception('Vui lòng chọn đơn vị giao hàng trước khi chuyển sang Đang giao.');
+            }
+
+            if ($shipperID !== null) {
+                $stmtShipper = $conn->prepare(
+                    'SELECT ShipperID FROM shippers WHERE ShipperID = ? FOR SHARE'
+                );
+                $stmtShipper->bind_param('i', $shipperID);
+                $stmtShipper->execute();
+                $shipperExists = $stmtShipper->get_result()->fetch_assoc();
+                $stmtShipper->close();
+
+                if (!$shipperExists) {
+                    throw new Exception('Đơn vị giao hàng không còn tồn tại. Vui lòng chọn lại.');
+                }
+            }
         }
 
         /*
@@ -195,14 +230,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'
          */
         $sqlUpdate = "
             UPDATE orders
-            SET Status = ?
+            SET Status = ?, ShipperID = ?
             WHERE OrderID = ?
         ";
 
         $stmtUpdate = $conn->prepare($sqlUpdate);
         $stmtUpdate->bind_param(
-            'si',
+            'sii',
             $newStatus,
+            $shipperID,
             $orderID
         );
         $stmtUpdate->execute();
@@ -271,6 +307,14 @@ $stmtDetail->execute();
 
 $detailResult = $stmtDetail->get_result();
 
+$shipperResult = $conn->query('SELECT ShipperID, ShipperName, Phone FROM shippers ORDER BY ShipperName');
+$shippers = $shipperResult->fetch_all(MYSQLI_ASSOC);
+$shipperResult->free();
+$selectedShipper = $order['ShipperID'] ?? '';
+if (isset($errorMessage) && isset($_POST['shipper_id']) && is_scalar($_POST['shipper_id'])) {
+    $selectedShipper = (string) $_POST['shipper_id'];
+}
+
 require_once '/var/www/src/includes/admin/header.php';
 require_once '/var/www/src/includes/admin/navbar.php';
 
@@ -306,6 +350,10 @@ $nextStatuses = $allowedTransitions[$order['Status']] ?? [];
                         <div><dt>Mã đơn</dt><dd>#<?= (int) $order['OrderID'] ?></dd></div>
                         <div><dt>Ngày đặt</dt><dd><?= (new DateTimeImmutable($order['OrderDate']))->format('d/m/Y H:i') ?></dd></div>
                         <div><dt>Tổng tiền</dt><dd class="fw-bold text-primary"><?= number_format((float) $order['TotalAmount'], 0, ',', '.') ?> đ</dd></div>
+                        <div><dt>Đơn vị giao hàng</dt><dd><?= htmlspecialchars($order['ShipperName'] ?? 'Chưa phân công') ?></dd></div>
+                        <?php if (!empty($order['ShipperPhone'])): ?>
+                            <div><dt>Điện thoại giao hàng</dt><dd><?= htmlspecialchars($order['ShipperPhone']) ?></dd></div>
+                        <?php endif; ?>
                     </dl>
                     <?php if ($nextStatuses): ?>
                         <form method="post" class="mt-4">
@@ -313,9 +361,26 @@ $nextStatuses = $allowedTransitions[$order['Status']] ?? [];
                             <select name="status" id="status" class="form-select mb-3" required>
                                 <option value="">Chọn trạng thái tiếp theo</option>
                                 <?php foreach ($nextStatuses as $status): ?>
-                                    <option value="<?= htmlspecialchars($status) ?>"><?= htmlspecialchars($statusOptions[$status][0] ?? $status) ?></option>
+                                    <option value="<?= htmlspecialchars($status) ?>" <?= ($_POST['status'] ?? '') === $status ? 'selected' : '' ?>><?= htmlspecialchars($statusOptions[$status][0] ?? $status) ?></option>
                                 <?php endforeach; ?>
                             </select>
+                            <?php if (in_array($order['Status'], ['Pending', 'Confirmed'], true)): ?>
+                                <div class="mb-3">
+                                    <label for="shipper_id" class="form-label">Đơn vị giao hàng</label>
+                                    <select name="shipper_id" id="shipper_id" class="form-select" aria-describedby="shipper-help">
+                                        <option value="">Chọn đơn vị giao hàng</option>
+                                        <?php foreach ($shippers as $shipper): ?>
+                                            <option value="<?= (int) $shipper['ShipperID'] ?>" <?= (string) $selectedShipper === (string) $shipper['ShipperID'] ? 'selected' : '' ?>>
+                                                <?= htmlspecialchars($shipper['ShipperName'] . (!empty($shipper['Phone']) ? ' — ' . $shipper['Phone'] : '')) ?>
+                                            </option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                    <p id="shipper-help" class="form-text mb-0">Có thể chọn khi xác nhận đơn. Bắt buộc chọn khi chuyển sang Đang giao.</p>
+                                    <?php if (!$shippers): ?>
+                                        <p class="text-warning mt-2 mb-0">Chưa có đơn vị giao hàng. <a href="/admin/shippers/create.php">Thêm đơn vị giao hàng</a> trước khi giao đơn.</p>
+                                    <?php endif; ?>
+                                </div>
+                            <?php endif; ?>
                             <button type="submit" name="update_status" class="btn btn-primary">
                                 <i class="fa-solid fa-check me-2" aria-hidden="true"></i>Cập nhật trạng thái
                             </button>
@@ -382,6 +447,27 @@ $nextStatuses = $allowedTransitions[$order['Status']] ?? [];
         </div>
     </section>
 </main>
+
+<script>
+(() => {
+    const status = document.getElementById('status');
+    const shipper = document.getElementById('shipper_id');
+    if (!status || !shipper) return;
+
+    function updateShipperField() {
+        shipper.required = status.value === 'Shipping';
+        if (!shipper.required) {
+            shipper.classList.remove('is-invalid');
+            shipper.removeAttribute('aria-invalid');
+            const feedback = document.getElementById(shipper.dataset.feedback);
+            if (feedback) feedback.hidden = true;
+        }
+    }
+
+    status.addEventListener('change', updateShipperField);
+    updateShipperField();
+})();
+</script>
 
 <?php
 $detailResult->free();

@@ -3,14 +3,23 @@
 require_once '/var/www/src/config/session.php';
 require_once '/var/www/src/config/database.php';
 
-$pageTitle = 'Đặt hàng thành công';
+if (!isset($_SESSION['customer_id'])) {
+    header('Location: /login.php');
+    exit;
+}
+requireShoppingAccess($conn);
+header('Cache-Control: no-store');
 
-$orderID = isset($_GET['id'])
-    ? (int) $_GET['id']
-    : 0;
+$isHistoryView = ($_GET['view'] ?? '') === 'detail';
+$pageTitle = $isHistoryView ? 'Chi tiết đơn hàng | CellPT' : 'Đặt hàng thành công';
+$customerID = (int) $_SESSION['customer_id'];
+
+$orderID = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, [
+    'options' => ['min_range' => 1],
+]) ?: 0;
 
 if ($orderID <= 0) {
-    header('Location: /');
+    header('Location: /my-orders.php');
     exit;
 }
 
@@ -20,16 +29,19 @@ $sqlOrder = "
         o.OrderDate,
         o.TotalAmount,
         o.Status,
+        s.ShipperName,
+        s.Phone AS ShipperPhone,
         c.CustomerName,
         c.Phone,
         c.Address
-    FROM orders o, customers c
-    WHERE o.CustomerID = c.CustomerID
-      AND o.OrderID = ?
+    FROM orders o
+    JOIN customers c ON o.CustomerID = c.CustomerID
+    LEFT JOIN shippers s ON o.ShipperID = s.ShipperID
+    WHERE o.OrderID = ? AND o.CustomerID = ?
 ";
 
 $stmtOrder = $conn->prepare($sqlOrder);
-$stmtOrder->bind_param('i', $orderID);
+$stmtOrder->bind_param('ii', $orderID, $customerID);
 $stmtOrder->execute();
 $orderResult = $stmtOrder->get_result();
 $order = $orderResult->fetch_assoc();
@@ -37,7 +49,9 @@ $orderResult->free();
 $stmtOrder->close();
 
 if (!$order) {
-    header('Location: /');
+    http_response_code(404);
+    header('Content-Type: text/plain; charset=UTF-8');
+    echo 'Không tìm thấy đơn hàng.';
     exit;
 }
 
@@ -100,6 +114,9 @@ $statusMessages = [
 $isCancelled = $order['Status'] === 'Cancelled';
 ?>
 <main class="container commerce-page">
+    <?php if ($isHistoryView): ?>
+        <a href="/my-orders.php" class="commerce-text-link d-inline-block mb-4"><i class="fa-solid fa-arrow-left me-2" aria-hidden="true"></i>Đơn hàng của tôi</a>
+    <?php else: ?>
     <nav aria-label="Các bước đặt hàng" class="commerce-steps">
         <ol>
             <li class="is-complete"><span>1</span>Giỏ hàng</li>
@@ -107,11 +124,12 @@ $isCancelled = $order['Status'] === 'Cancelled';
             <li aria-current="step"><span>3</span>Hoàn tất</li>
         </ol>
     </nav>
+    <?php endif; ?>
     <section class="commerce-success">
         <span class="commerce-success-icon <?= $isCancelled ? 'is-cancelled' : '' ?>">
             <i class="fa-solid <?= $isCancelled ? 'fa-xmark' : 'fa-check' ?>" aria-hidden="true"></i>
         </span>
-        <h1><?= $isCancelled ? 'Đơn hàng đã hủy' : 'Đặt hàng thành công!' ?></h1>
+        <h1><?= $isHistoryView ? 'Chi tiết đơn hàng' : ($isCancelled ? 'Đơn hàng đã hủy' : 'Đặt hàng thành công!') ?></h1>
         <p class="commerce-muted"><?= htmlspecialchars($statusMessages[$order['Status']] ?? 'Xem thông tin đơn hàng bên dưới.') ?></p>
         <span class="commerce-order-number">Mã đơn hàng <strong>#<?= (int) $order['OrderID'] ?></strong></span>
     </section>
@@ -142,12 +160,16 @@ $isCancelled = $order['Status'] === 'Cancelled';
                 <div><dt>Địa chỉ nhận hàng</dt><dd><?= nl2br(htmlspecialchars($order['Address'] ?? '')) ?></dd></div>
                 <div><dt>Ngày đặt</dt><dd><?= (new DateTimeImmutable($order['OrderDate']))->format('d/m/Y H:i') ?></dd></div>
                 <div><dt>Trạng thái</dt><dd><span class="commerce-status <?= $isCancelled ? 'commerce-status-warning' : '' ?>"><?= htmlspecialchars($statusLabels[$order['Status']] ?? $order['Status']) ?></span></dd></div>
+                <div><dt>Đơn vị giao hàng</dt><dd><?= htmlspecialchars($order['ShipperName'] ?? 'Chưa phân công') ?></dd></div>
+                <?php if (!empty($order['ShipperPhone'])): ?>
+                    <div><dt>Điện thoại giao hàng</dt><dd><?= htmlspecialchars($order['ShipperPhone']) ?></dd></div>
+                <?php endif; ?>
             </dl>
         </aside>
     </div>
     <div class="commerce-success-actions">
         <a href="/products.php" class="btn btn-primary commerce-primary-action">Tiếp tục mua sắm <i class="fa-solid fa-arrow-right ms-2" aria-hidden="true"></i></a>
-        <a href="/" class="commerce-text-link">Về trang chủ</a>
+        <a href="/my-orders.php" class="commerce-text-link">Xem tất cả đơn hàng của tôi</a>
     </div>
 </main>
 

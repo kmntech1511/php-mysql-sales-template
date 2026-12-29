@@ -27,6 +27,10 @@ require_once '/var/www/src/includes/admin/navbar.php';
         </a>
     </div>
 
+    <?php if (($_GET['notice'] ?? '') === 'in_use'): ?>
+        <div class="alert alert-warning" role="alert">Không thể xóa đơn vị giao hàng đang được gán cho đơn hàng. Bạn có thể sửa thông tin đơn vị này.</div>
+    <?php endif; ?>
+
     <div class="admin-local-search">
         <label for="admin-table-search" class="form-label">Tìm đơn vị giao hàng</label>
         <div class="admin-search-input">
